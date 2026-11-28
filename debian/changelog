@@ -740,6 +740,8 @@ pyfll (2026.1) hesperides; urgency=low
     profile uses hwsupport-printscan.
   * homed: add libfdisk1, as homectl cannot create a LUKS home without
     it.
+  * Warn after the manifest about libraries that ELF dlopen metadata
+    requires or recommends but which are not installed.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

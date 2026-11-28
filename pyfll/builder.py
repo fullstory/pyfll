@@ -850,6 +850,7 @@ class FLLBuilder(
             self.configure_locales(chroot)
             self.post_installation(chroot)
             self.write_manifest(chroot)
+            self.report_missing_dlopen(chroot)
             self.hold_kernel_packages(chroot)
             self.write_final_conffiles(chroot)
             self.dpkg_undo_divert(chroot)

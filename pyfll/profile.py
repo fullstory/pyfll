@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from configobj import ConfigObj, ConfigObjError
 from debian.debian_support import Version
 
+from pyfll.dlopen import missing_dlopen
 from pyfll.exceptions import FllError, FllLocalesError
 from pyfll.locales import FllLocales
 from pyfll.util import deduplicate_list, multiline_to_list
@@ -608,3 +609,15 @@ class PackageProfileMixin:
         except OSError:
             self.log.exception(f"failed to write filename: {sources_file}")
             raise FllError
+
+    def report_missing_dlopen(self, chroot: str) -> None:
+        """Warn about libraries the chroot's ELF dlopen metadata requires or
+        recommends but which are not installed."""
+        missing = missing_dlopen(os.path.join(self.temp, chroot))
+        for feature, info in sorted(missing.items()):
+            wanted_by = sorted(info["wanted_by"])
+            more = f" and {len(wanted_by) - 1} more" if len(wanted_by) > 1 else ""
+            self.log.warning(
+                f"{chroot} - dlopen feature {feature} lacks "
+                f"{' '.join(sorted(info['sonames']))} (wanted by {wanted_by[0]}{more})"
+            )
