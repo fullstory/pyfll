@@ -253,7 +253,8 @@ class PackageProfileMixin:
             pkg_profile.debconf.add("refind refind/install_to_esp boolean false")
 
         if self.conf["options"].get("homed"):
-            pkg_profile.packages.add("systemd-homed")
+            # LUKS homes dlopen libfdisk, only a Recommends of systemd-homed
+            pkg_profile.packages.update(["systemd-homed", "libfdisk1"])
 
         linux_meta = ["linux-image", "linux-headers"]
         pkg_profile.packages.update(
