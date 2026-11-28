@@ -744,6 +744,8 @@ pyfll (2026.1) hesperides; urgency=low
     requires or recommends but which are not installed.
   * essential: add libnss-systemd, so dynamic and userdb users resolve
     by name.
+  * hwsupport-extra: add fprintd and libpam-fprintd, so fingerprint
+    readers work for login, sudo and the lock screen.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

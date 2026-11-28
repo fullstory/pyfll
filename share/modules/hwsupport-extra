@@ -8,6 +8,8 @@ packages = """
 	cups-browsed
 	dmidecode
 	dmsetup
+	fprintd
+		libpam-fprintd
 	libmtp-runtime
 	linux-cpupower
 	pipewire
