@@ -742,6 +742,8 @@ pyfll (2026.1) hesperides; urgency=low
     it.
   * Warn after the manifest about libraries that ELF dlopen metadata
     requires or recommends but which are not installed.
+  * essential: add libnss-systemd, so dynamic and userdb users resolve
+    by name.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

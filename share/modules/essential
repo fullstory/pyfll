@@ -14,6 +14,7 @@ packages = """
 	fll-live-initscripts
 	locales
 	efibootmgr
+	libnss-systemd
 	linux-sysctl-defaults
 	mount
 	sudo
