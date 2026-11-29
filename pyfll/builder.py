@@ -471,6 +471,26 @@ class FLLBuilder(
             edit("modules/partition.conf", [
                 (r"^([ \t]*recommendedSize:).*", r"\1    1GiB"),
             ])
+            # and luksbootkeyfile must keep its key file out of an initramfs
+            # on the ESP; the shipped default carries the key commented out
+            luks = os.path.join(cala, "modules/luksbootkeyfile.conf")
+            shipped = os.path.join(
+                self.temp, chroot, "usr/share/calamares/modules/luksbootkeyfile.conf"
+            )
+            if not os.path.exists(luks) and os.path.isfile(shipped):
+                shutil.copyfile(shipped, luks)
+            text = ""
+            if os.path.isfile(luks):
+                with open(luks) as fh:
+                    text = fh.read()
+            line = 'efiBootLoader: "systemd-boot"'
+            new, n = re.subn(r"^#?efiBootLoader:.*$", line, text, count=1,
+                             flags=re.MULTILINE)
+            if not n:
+                new = text + ("" if not text or text.endswith("\n") else "\n") + line + "\n"
+            os.makedirs(os.path.dirname(luks), exist_ok=True)
+            with open(luks, "w") as fh:
+                fh.write(new)
         elif bootloader == "refind":
             edit("modules/bootloader.conf", [
                 (r'^efiBootLoader: "grub"', 'efiBootLoader: "refind"'),

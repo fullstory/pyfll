@@ -748,6 +748,9 @@ pyfll (2026.1) hesperides; urgency=low
     readers work for login, sudo and the lock screen.
   * utils-essential: add the TPM2 libraries and tpm2-tools, so dracut
     can put TPM2 unlock into the initramfs.
+  * systemd-boot media: tell Calamares' luksbootkeyfile the bootloader,
+    so a patched Calamares keeps the LUKS key file out of the initramfs
+    on the ESP.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

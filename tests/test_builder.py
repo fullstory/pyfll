@@ -227,3 +227,47 @@ def test_configuration_written_back_as_utf8(tmp_path):
     b.write_configuration()
     written = tmp_path / "aptosid-202601010000.cafe0123.fll.conf"
     assert "§2b" in written.read_text(encoding="utf-8")
+
+
+def _calamares_builder(tmp_path, bootloader, shipped=None):
+    b = FLLBuilder.__new__(FLLBuilder)
+    b.log = logging.getLogger("test_builder")
+    b.temp = str(tmp_path)
+    b.conf = {"options": {"readonly_filesystem": "erofs", "bootloader": bootloader}}
+    os.makedirs(tmp_path / "chroot/etc/calamares/modules")
+    if shipped is not None:
+        share = tmp_path / "chroot/usr/share/calamares/modules"
+        os.makedirs(share)
+        (share / "luksbootkeyfile.conf").write_text(shipped)
+    return b
+
+
+LUKS_DEFAULT = (
+    "---\n"
+    'luks2Hash: argon2id\n'
+    '#efiBootLoaderVar: "packagechooser_bootloader"\n'
+    '#efiBootLoader: "systemd-boot"\n'
+)
+
+
+def test_calamares_systemd_boot_luksbootkeyfile_from_default(tmp_path):
+    b = _calamares_builder(tmp_path, "systemd-boot", LUKS_DEFAULT)
+    b.configure_calamares("chroot")
+    conf = (tmp_path / "chroot/etc/calamares/modules/luksbootkeyfile.conf").read_text()
+    assert 'efiBootLoader: "systemd-boot"\n' in conf
+    assert "#efiBootLoader:" not in conf
+    assert '#efiBootLoaderVar: "packagechooser_bootloader"' in conf
+    assert "luks2Hash: argon2id" in conf
+
+
+def test_calamares_systemd_boot_luksbootkeyfile_without_default(tmp_path):
+    b = _calamares_builder(tmp_path, "systemd-boot")
+    b.configure_calamares("chroot")
+    conf = (tmp_path / "chroot/etc/calamares/modules/luksbootkeyfile.conf").read_text()
+    assert conf == 'efiBootLoader: "systemd-boot"\n'
+
+
+def test_calamares_grub_leaves_luksbootkeyfile_alone(tmp_path):
+    b = _calamares_builder(tmp_path, "grub", LUKS_DEFAULT)
+    b.configure_calamares("chroot")
+    assert not (tmp_path / "chroot/etc/calamares/modules/luksbootkeyfile.conf").exists()
