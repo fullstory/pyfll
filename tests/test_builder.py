@@ -267,6 +267,65 @@ def test_calamares_systemd_boot_luksbootkeyfile_without_default(tmp_path):
     assert conf == 'efiBootLoader: "systemd-boot"\n'
 
 
+# shaped like aptosid's: comments between items, more after fstab
+SETTINGS = ("sequence:\n- exec:\n  - partition\n  # a comment\n  - luksbootkeyfile\n"
+            "  - machineid\n  - fstab\n  - shellprocess@desktop\n  - dracut\n")
+
+
+def _calamares_tpm2(tmp_path, bootloader, lukstpm2=True, settings=SETTINGS,
+                    partition="luksGeneration: luks2\n#tpm2Unlock: false\n"):
+    b = _calamares_builder(tmp_path, bootloader)
+    cala = tmp_path / "chroot/etc/calamares"
+    (cala / "settings.conf").write_text(settings)
+    (cala / "modules/partition.conf").write_text(partition)
+    if lukstpm2:
+        os.makedirs(tmp_path / "chroot/usr/lib/x86_64-linux-gnu/calamares/modules/lukstpm2")
+    b.configure_calamares("chroot")
+    return b, cala
+
+
+def test_calamares_systemd_boot_offers_tpm2(tmp_path):
+    _, cala = _calamares_tpm2(tmp_path, "systemd-boot")
+    part = (cala / "modules/partition.conf").read_text()
+    assert "tpm2Unlock: true\n" in part and "#tpm2Unlock" not in part
+    assert 'efiBootLoader: "systemd-boot"\n' in part
+    assert "  - fstab\n  - lukstpm2\n  - shellprocess@desktop\n" in (cala / "settings.conf").read_text()
+
+
+def test_calamares_systemd_boot_tpm2_twice(tmp_path):
+    b, cala = _calamares_tpm2(tmp_path, "systemd-boot")
+    b.configure_calamares("chroot")
+    assert (cala / "settings.conf").read_text().count("lukstpm2") == 1
+    assert (cala / "modules/partition.conf").read_text().count("tpm2Unlock") == 1
+
+
+def test_calamares_systemd_boot_without_lukstpm2(tmp_path):
+    _, cala = _calamares_tpm2(tmp_path, "systemd-boot", lukstpm2=False)
+    assert "tpm2Unlock: true" not in (cala / "modules/partition.conf").read_text()
+    assert "lukstpm2" not in (cala / "settings.conf").read_text()
+
+
+def test_calamares_systemd_boot_no_fstab_no_offer(tmp_path):
+    # no place for the job, so no offer either
+    settings = SETTINGS.replace("  - fstab\n", "  - fstab@root\n")
+    _, cala = _calamares_tpm2(tmp_path, "systemd-boot", settings=settings)
+    assert "lukstpm2" not in (cala / "settings.conf").read_text()
+    assert "tpm2Unlock: true" not in (cala / "modules/partition.conf").read_text()
+
+
+def test_calamares_systemd_boot_tpm2_live_line_wins(tmp_path):
+    part = "#tpm2Unlock: false\ntpm2Unlock: false\n"
+    _, cala = _calamares_tpm2(tmp_path, "systemd-boot", partition=part)
+    assert (cala / "modules/partition.conf").read_text().startswith(
+        "#tpm2Unlock: false\ntpm2Unlock: true\n")
+
+
+def test_calamares_grub_does_not_offer_tpm2(tmp_path):
+    _, cala = _calamares_tpm2(tmp_path, "grub-efi")
+    assert "tpm2Unlock: true" not in (cala / "modules/partition.conf").read_text()
+    assert "lukstpm2" not in (cala / "settings.conf").read_text()
+
+
 def test_calamares_grub_leaves_luksbootkeyfile_alone(tmp_path):
     b = _calamares_builder(tmp_path, "grub", LUKS_DEFAULT)
     b.configure_calamares("chroot")
