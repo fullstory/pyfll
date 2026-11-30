@@ -753,6 +753,8 @@ pyfll (2026.1) hesperides; urgency=low
     on the ESP.
   * systemd-boot media offer Calamares' "Unlock with the TPM and a PIN"
     when its lukstpm2 module is there.
+  * distro-tools-x: carry the cupsd AppArmor rule instead, as lxde-lite
+    gets cups through configure-cups without hwsupport-extra.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 
