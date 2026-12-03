@@ -24,6 +24,8 @@ packages = """
 	plymouth
 		plymouth-themes
 	rsync
+	systemd-coredump
+		libdw1t64
 	systemd-cron
 	systemd-cryptsetup
 		libtss2-esys-3.0.2-0t64
