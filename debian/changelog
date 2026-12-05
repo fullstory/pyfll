@@ -757,6 +757,9 @@ pyfll (2026.1) hesperides; urgency=low
     gets cups through configure-cups without hwsupport-extra.
   * utils-essential: add systemd-coredump and libdw1t64, so a crash on a
     live or installed system leaves a core for coredumpctl.
+  * Stop appending an empty DNS= to /etc/systemd/resolved.conf; it did
+    nothing and left the conffile changed, so dpkg could ask about it on
+    upgrades.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

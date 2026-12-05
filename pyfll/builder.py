@@ -399,12 +399,8 @@ class FLLBuilder(
                     "../run/systemd/resolve/stub-resolv.conf",
                     os.path.join(chroot_dir, "etc/resolv.conf"),
                 )
-                with open(
-                    os.path.join(chroot_dir, "etc/systemd/resolved.conf"), "a"
-                ) as resolvedconf:
-                    resolvedconf.write("DNS=\n")
             except OSError:
-                self.log.exception("failed to setup resolv.conf and resolved.conf")
+                self.log.exception("failed to setup resolv.conf")
                 raise FllError
 
     def write_ssh_authorized_keys(self, chroot: str) -> None:
