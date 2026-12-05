@@ -488,12 +488,14 @@ class FLLBuilder(
             with open(luks, "w") as fh:
                 fh.write(new)
             # the initramfs unlocks, so offer a TPM2 token with a PIN, when
-            # this Calamares has lukstpm2 to enrol it
-            if glob.glob(os.path.join(self.temp, chroot,
-                                      "usr/lib/*/calamares/modules/lukstpm2")):
+            # this Calamares has the module to enrol it (lukstpm2 in older builds)
+            enrol = next((m for m in ("luksenroll", "lukstpm2")
+                          if glob.glob(os.path.join(self.temp, chroot,
+                                                    "usr/lib/*/calamares/modules", m))), None)
+            if enrol:
                 # after luksbootkeyfile and fstab, before the initramfs
                 edit("settings.conf", [
-                    (r"^([ \t]*)- fstab\n(?![ \t]*- lukstpm2)", r"\1- fstab\n\1- lukstpm2\n"),
+                    (rf"^([ \t]*)- fstab\n(?![ \t]*- {enrol})", rf"\1- fstab\n\1- {enrol}\n"),
                 ])
                 settings = os.path.join(cala, "settings.conf")
                 sequence = ""
@@ -502,9 +504,9 @@ class FLLBuilder(
                         sequence = fh.read()
                 part = os.path.join(cala, "modules/partition.conf")
                 # the offer without the job would leave the PIN unused
-                if not re.search(r"^[ \t]*- lukstpm2[ \t]*$", sequence, re.MULTILINE):
-                    self.log.warning("%s - no lukstpm2 in Calamares' sequence, "
-                                     "TPM unlock not offered", chroot)
+                if not re.search(rf"^[ \t]*- {enrol}[ \t]*$", sequence, re.MULTILINE):
+                    self.log.warning("%s - no %s in Calamares' sequence, "
+                                     "TPM unlock not offered", chroot, enrol)
                 elif os.path.isfile(part):
                     with open(part) as fh:
                         text = fh.read()

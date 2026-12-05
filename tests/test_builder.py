@@ -273,13 +273,13 @@ SETTINGS = ("sequence:\n- exec:\n  - partition\n  # a comment\n  - luksbootkeyfi
 
 
 def _calamares_tpm2(tmp_path, bootloader, lukstpm2=True, settings=SETTINGS,
-                    partition="luksGeneration: luks2\n#tpm2Unlock: false\n"):
+                    partition="luksGeneration: luks2\n#tpm2Unlock: false\n", module="lukstpm2"):
     b = _calamares_builder(tmp_path, bootloader)
     cala = tmp_path / "chroot/etc/calamares"
     (cala / "settings.conf").write_text(settings)
     (cala / "modules/partition.conf").write_text(partition)
     if lukstpm2:
-        os.makedirs(tmp_path / "chroot/usr/lib/x86_64-linux-gnu/calamares/modules/lukstpm2")
+        os.makedirs(tmp_path / "chroot/usr/lib/x86_64-linux-gnu/calamares/modules" / module)
     b.configure_calamares("chroot")
     return b, cala
 
@@ -297,6 +297,15 @@ def test_calamares_systemd_boot_tpm2_twice(tmp_path):
     b.configure_calamares("chroot")
     assert (cala / "settings.conf").read_text().count("lukstpm2") == 1
     assert (cala / "modules/partition.conf").read_text().count("tpm2Unlock") == 1
+
+
+def test_calamares_systemd_boot_offers_tpm2_luksenroll(tmp_path):
+    # the module's later name
+    _, cala = _calamares_tpm2(tmp_path, "systemd-boot", module="luksenroll")
+    assert "tpm2Unlock: true\n" in (cala / "modules/partition.conf").read_text()
+    sequence = (cala / "settings.conf").read_text()
+    assert "  - fstab\n  - luksenroll\n  - shellprocess@desktop\n" in sequence
+    assert "lukstpm2" not in sequence
 
 
 def test_calamares_systemd_boot_without_lukstpm2(tmp_path):
