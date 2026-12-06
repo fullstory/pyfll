@@ -1,0 +1,48 @@
+desc = """
+	Data recovery and forensics: BitLocker, LUKS, NTFS and APFS readers
+	that need no kernel driver, tools for the filesystems Clonezilla does
+	not carry, disk image formats, file carving and undelete, and imaging
+	with hashes.
+"""
+
+packages = """
+	afflib-tools
+	binwalk
+	chntpw
+	dc3dd
+	dcfldd
+	dislocker
+	erofs-utils
+	ewf-tools
+	exfat-fuse
+	ext4magic
+	extundelete
+	foremost
+	gddrescue
+	gpart
+	hashdeep
+	hfsplus
+	libbde-utils
+	libfsapfs-utils
+	libfsext-utils
+	libfshfs-utils
+	libfsntfs-utils
+	libfsxfs-utils
+	libluksde-utils
+	libqcow-utils
+	libvhdi-utils
+	libvmdk-utils
+	libvshadow-utils
+	magicrescue
+	nilfs-tools
+	qemu-utils
+	safecopy
+	scalpel
+	scrounge-ntfs
+	sg3-utils
+	sleuthkit
+	squashfs-tools
+	testdisk
+	udftools
+	xmount
+"""

@@ -22,7 +22,7 @@ packages = """
 	memtester
 	network-manager
 	nfs-common
-	ntfsprogs-plus
+	ntfs-3g
 	openssh-client
 	openssh-server
 	partclone

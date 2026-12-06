@@ -762,6 +762,11 @@ pyfll (2026.1) hesperides; urgency=low
     upgrades.
   * systemd-boot media find Calamares' TPM module under its new name,
     luksenroll, as well as lukstpm2.
+  * clonezilla: carry ntfs-3g instead of ntfsprogs-plus, which lacks the
+    ntfsfix and ntfs-3g mount that Clonezilla calls.
+  * Add a forensics module to the clonezilla profile: BitLocker, LUKS,
+    NTFS and APFS readers, more filesystem tools, disk image formats,
+    file carving and imaging with hashes.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

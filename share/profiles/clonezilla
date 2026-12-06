@@ -11,6 +11,7 @@ modules = """
 	distro
 	distro-tools
 	essential
+	forensics
 	hwsupport-essential
 	utils-essential
 """
