@@ -395,7 +395,7 @@ def test_shared_module_is_not_an_overlap():
 
 
 def test_expand_pkg_profile_arm64_grub_efi(tmp_path):
-    """arm64 boots grub-efi only: its grub binary package and kernel follow
+    """arm64 boots grub-efi only: its grub EFI package and kernel follow
     the arch, and grub-pc (BIOS) never appears."""
     profile_file = tmp_path / "minimal"
     profile_file.write_text("packages = hello\n")
@@ -405,6 +405,27 @@ def test_expand_pkg_profile_arm64_grub_efi(tmp_path):
 
     pkg_profile = profile.expand_pkg_profile("kde", str(profile_file), str(tmp_path))
 
-    assert "grub-efi-arm64-bin" in pkg_profile.packages
+    assert "grub-efi-arm64" in pkg_profile.packages
     assert "linux-image-aptosid-arm64" in pkg_profile.packages
     assert "grub-pc" not in pkg_profile.packages
+
+
+@pytest.mark.parametrize("bootloader,want,unwanted", [
+    ("grub-efi", {"grub-efi-amd64"}, {"grub-pc", "grub-efi-amd64-bin"}),
+    ("grub", {"grub-pc", "grub-efi-amd64-bin"}, {"grub-efi-amd64"}),
+])
+def test_expand_pkg_profile_grub_efi_package(tmp_path, bootloader, want, unwanted):
+    """An EFI only medium carries grub's EFI package, which an installed
+    system needs to keep its ESP loader current; a BIOS one carries grub-pc
+    and only the EFI binaries, as the two packages conflict."""
+    profile_file = tmp_path / "minimal"
+    profile_file.write_text("packages = hello\n")
+    profile = _make_profile_expander([])
+    profile.conf["options"]["bootloader"] = bootloader
+
+    pkg_profile = profile.expand_pkg_profile("kde", str(profile_file), str(tmp_path))
+
+    assert want <= pkg_profile.packages
+    assert not unwanted & pkg_profile.packages
+    removable = "grub-efi-amd64 grub2/force_efi_extra_removable boolean true"
+    assert (removable in pkg_profile.debconf) == (bootloader == "grub-efi")

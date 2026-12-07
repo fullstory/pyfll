@@ -105,6 +105,7 @@ EOF
 		echo grub-pc grub2/linux_cmdline_default string quiet systemd.show_status=1 splash | debconf-set-selections
 		echo grub-efi-ia32 grub2/linux_cmdline_default string quiet systemd.show_status=1 splash | debconf-set-selections
 		echo grub-efi-amd64 grub2/linux_cmdline_default string quiet systemd.show_status=1 splash | debconf-set-selections
+		echo grub-efi-arm64 grub2/linux_cmdline_default string quiet systemd.show_status=1 splash | debconf-set-selections
 		if grep -q ^GRUB_CMDLINE_LINUX_DEFAULT\= /etc/default/grub; then
 			sed -i "s/^\(GRUB_CMDLINE_LINUX_DEFAULT=\).*/\1\"quiet systemd.show_status=1 splash\"/" /etc/default/grub
 		else

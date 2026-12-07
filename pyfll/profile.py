@@ -237,14 +237,19 @@ class PackageProfileMixin:
 
         bootloader = self.conf["options"]["bootloader"]
         if bootloader == "grub" or bootloader == "grub-efi":
-            if arch in ("amd64", "i386") and bootloader == "grub":
+            # grub-pc conflicts with grub's EFI package, whose postinst keeps
+            # an installed system's ESP loader current
+            bios = arch in ("amd64", "i386") and bootloader == "grub"
+            if bios:
                 pkg_profile.packages.add("grub-pc")
-            if arch == "amd64":
-                pkg_profile.packages.add("grub-efi-amd64-bin")
-            elif arch == "i386":
-                pkg_profile.packages.add("grub-efi-ia32-bin")
-            elif arch == "arm64":
-                pkg_profile.packages.add("grub-efi-arm64-bin")
+            efi = {"amd64": "grub-efi-amd64", "i386": "grub-efi-ia32",
+                   "arm64": "grub-efi-arm64"}.get(arch)
+            if efi and bios:
+                pkg_profile.packages.add(efi + "-bin")
+            elif efi:
+                pkg_profile.packages.add(efi)
+                # Calamares installs the EFI fallback loader too
+                pkg_profile.debconf.add(f"{efi} grub2/force_efi_extra_removable boolean true")
         elif bootloader == "systemd-boot":
             pkg_profile.packages.update(["systemd-boot", "systemd-boot-efi"])
             # optical boot pulls in systemd-loop@, which runs systemd-dissect
