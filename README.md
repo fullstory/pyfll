@@ -122,6 +122,9 @@ squashfs_comp       = zstd          # gzip | lz4 | lzo | xz | zstd
 apt_recommends      = no
 ```
 
+`grub` boots live on BIOS and UEFI but is squashfs only, so it takes no
+`--persist`; the other bootloaders are UEFI only.
+
 ### Adding a custom repository
 
 Use `sources_uri` to fetch a deb822-style `.sources` file directly — no separate keyring package needed:

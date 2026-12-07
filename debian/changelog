@@ -770,6 +770,10 @@ pyfll (2026.1) hesperides; urgency=low
   * Media that boot EFI only carry grub's EFI package, not just its
     binaries, so installed systems keep their ESP loader and its
     fallback copy current on upgrades.
+  * pyfll refuses --persist and erofs with the grub medium, which is
+    squashfs only.
+  * Calamares on grub media installs on MBR only, and refuses to install
+    when booted UEFI.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

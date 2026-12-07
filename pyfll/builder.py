@@ -188,9 +188,13 @@ class FLLBuilder(
 
     def validate_bootloader_arch(self) -> None:
         """The grub bootloader stages an i386-pc El Torito image, so it needs
-        an x86 chroot; other arches boot grub-efi."""
+        an x86 chroot; other arches boot grub-efi. It is the BIOS medium, so
+        squashfs only."""
         if self.conf["options"]["bootloader"] != "grub":
             return
+        if self.conf["options"]["readonly_filesystem"] == "erofs":
+            self.log.critical("bootloader grub is squashfs only, use grub-efi for erofs")
+            raise FllError
         for chroot, section in self.conf["chroots"].items():
             arch = section["packages"]["arch"]
             if arch not in ("amd64", "i386"):
@@ -456,6 +460,31 @@ class FLLBuilder(
 
         # readonly_fstype: unpackfsc source/sourcefs placeholder
         edit("modules/unpackfsc.conf", [(r"FLL_READONLY_FSTYPE", fstype)])
+
+        # grub-pc media install BIOS only, on MBR; the settings default is GPT
+        if bootloader == "grub":
+            edit("modules/partition.conf", [
+                (r"^requiredPartitionTableType: gpt$", "requiredPartitionTableType: msdos"),
+            ])
+            # refuse when booted UEFI: at startup, and again ahead of
+            # partition, as the startup error dialog doesn't stop the pages
+            if os.path.isdir(os.path.join(self.temp, chroot,
+                                          "usr/lib/calamares/modules/aptosid-bios-only")):
+                edit("settings.conf", [
+                    (r"^(sequence:\n(?:[ \t]*(?:#.*)?\n)*)- show:",
+                     r"\1- exec:\n  - aptosid-bios-only\n- show:"),
+                    (r"^- exec:\n([ \t]*)- partition$",
+                     r"- exec:\n\1- aptosid-bios-only\n\1- partition"),
+                ])
+                settings = os.path.join(cala, "settings.conf")
+                sequence = ""
+                if os.path.isfile(settings):
+                    with open(settings) as fh:
+                        sequence = fh.read()
+                if not re.search(r"^[ \t]*- aptosid-bios-only\n[ \t]*- partition$",
+                                 sequence, re.MULTILINE):
+                    self.log.warning("%s - no partition job in Calamares' sequence, "
+                                     "UEFI boots not refused", chroot)
 
         # bootloader: config defaults to grub (covers grub and grub-efi)
         if bootloader == "systemd-boot":
@@ -807,6 +836,9 @@ class FLLBuilder(
             self.validate_desktop(chroot)
 
         if self.opts.persist:
+            if self.conf["options"]["bootloader"] == "grub":
+                self.log.critical("--persist needs erofs, use grub-efi, not grub")
+                raise FllError
             self.log.debug("forcing readonly_filesystem=erofs for rootfs")
             self.conf["options"]["readonly_filesystem"] = "erofs"
 

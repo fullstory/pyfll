@@ -188,17 +188,19 @@ def test_erofs_packs_a_plain_bind_of_the_root(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "bootloader, arch, ok",
-    [("grub", "amd64", True), ("grub", "i386", True), ("grub", "arm64", False),
-     ("grub-efi", "arm64", True)],
+    "bootloader, arch, fs, ok",
+    [("grub", "amd64", "squashfs", True), ("grub", "i386", "squashfs", True),
+     ("grub", "arm64", "squashfs", False), ("grub", "amd64", "erofs", False),
+     ("grub-efi", "arm64", "erofs", True)],
 )
-def test_validate_bootloader_arch(bootloader, arch, ok):
+def test_validate_bootloader_arch(bootloader, arch, fs, ok):
     """grub means the BIOS+EFI hybrid with an i386-pc El Torito image, which
-    only x86 can stage; the config must say so before any chroot is built."""
+    only x86 can stage, on squashfs; the config must say so before any chroot
+    is built."""
     b = FLLBuilder.__new__(FLLBuilder)
     b.log = logging.getLogger("test_builder")
     b.conf = {
-        "options": {"bootloader": bootloader},
+        "options": {"bootloader": bootloader, "readonly_filesystem": fs},
         "chroots": {"c": {"packages": {"arch": arch}}},
     }
     if ok:
@@ -206,6 +208,22 @@ def test_validate_bootloader_arch(bootloader, arch, ok):
     else:
         with pytest.raises(FllError):
             b.validate_bootloader_arch()
+
+
+@pytest.mark.parametrize("bootloader, ok", [("grub", False), ("grub-efi", True)])
+def test_persist_refuses_grub(bootloader, ok):
+    """--persist forces erofs, which the grub medium refuses."""
+    b = FLLBuilder.__new__(FLLBuilder)
+    b.log = logging.getLogger("test_builder")
+    b.opts = argparse.Namespace(chroots=None, persist=True, config="fll.conf")
+    b.conf = {"options": {"bootloader": bootloader,
+                          "readonly_filesystem": "squashfs"}, "chroots": {}}
+    if ok:
+        b.init_chroots()
+        assert b.conf["options"]["readonly_filesystem"] == "erofs"
+    else:
+        with pytest.raises(FllError):
+            b.init_chroots()
 
 
 def test_configuration_written_back_as_utf8(tmp_path):
@@ -333,6 +351,45 @@ def test_calamares_grub_does_not_offer_tpm2(tmp_path):
     _, cala = _calamares_tpm2(tmp_path, "grub-efi")
     assert "tpm2Unlock: true" not in (cala / "modules/partition.conf").read_text()
     assert "lukstpm2" not in (cala / "settings.conf").read_text()
+
+
+# shaped like aptosid's: phase comments ahead of the first show
+BIOS_SETTINGS = ("sequence:\n# Phase 1 - prepare.\n\n- show:\n  - welcome\n"
+                 "- exec:\n  - partition\n- show:\n  - finished\n")
+
+
+@pytest.mark.parametrize("bootloader, module, table, check", [
+    ("grub", True, "msdos", True), ("grub", False, "msdos", False),
+    ("grub-efi", True, "gpt", False), ("systemd-boot", True, "gpt", False),
+])
+def test_calamares_bios_only(tmp_path, bootloader, module, table, check):
+    """grub media install BIOS only: MBR, and refused when booted UEFI."""
+    b = _calamares_builder(tmp_path, bootloader)
+    cala = tmp_path / "chroot/etc/calamares"
+    (cala / "settings.conf").write_text(BIOS_SETTINGS)
+    (cala / "modules/partition.conf").write_text("requiredPartitionTableType: gpt\n")
+    if module:
+        os.makedirs(tmp_path / "chroot/usr/lib/calamares/modules/aptosid-bios-only")
+    b.configure_calamares("chroot")
+    b.configure_calamares("chroot")
+    part = (cala / "modules/partition.conf").read_text()
+    assert f"requiredPartitionTableType: {table}\n" in part
+    sequence = (cala / "settings.conf").read_text()
+    assert sequence.count("aptosid-bios-only") == (2 if check else 0)
+    if check:
+        assert sequence == ("sequence:\n# Phase 1 - prepare.\n\n"
+                            "- exec:\n  - aptosid-bios-only\n- show:\n  - welcome\n"
+                            "- exec:\n  - aptosid-bios-only\n  - partition\n"
+                            "- show:\n  - finished\n")
+
+
+def test_calamares_bios_only_warns_without_partition(tmp_path, caplog):
+    b = _calamares_builder(tmp_path, "grub")
+    cala = tmp_path / "chroot/etc/calamares"
+    (cala / "settings.conf").write_text("sequence:\n- show:\n  - welcome\n")
+    os.makedirs(tmp_path / "chroot/usr/lib/calamares/modules/aptosid-bios-only")
+    b.configure_calamares("chroot")
+    assert "UEFI boots not refused" in caplog.text
 
 
 def test_calamares_grub_leaves_luksbootkeyfile_alone(tmp_path):
