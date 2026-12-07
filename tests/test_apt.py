@@ -5,6 +5,8 @@ import logging
 import os
 import types
 
+import pytest
+
 from pyfll.apt import AptMixin, apt_spec_name, count_apt_actions, proxy_uri
 
 # _parse_apt_problems/_conflict_subjects don't touch self; call unbound.
@@ -476,3 +478,27 @@ def test_seed_keyring_keeps_existing_chroot_keyring(tmp_path, monkeypatch):
 
     assert profile._seed_keyring("chroot", "debian-archive-keyring")
     assert (keyrings / "debian-archive-keyring.gpg").read_bytes() == b"CHROOT"
+
+
+@pytest.mark.parametrize("bootloader, arch, pkg", [
+    ("grub", "amd64", "grub-efi-amd64"), ("grub", "i386", "grub-efi-ia32"),
+    ("grub-efi", "amd64", None), ("grub", "arm64", None),
+])
+def test_stash_grub_efi(tmp_path, bootloader, arch, pkg):
+    """A grub medium keeps grub's EFI package, at its -bin version."""
+    apt = AptMixin.__new__(AptMixin)
+    apt.log = logging.getLogger("test_stash_grub_efi")
+    apt.temp = str(tmp_path)
+    apt.conf = {"options": {"bootloader": bootloader},
+                "chroots": {"c": {"packages": {"arch": arch}}}}
+    apt.chroot_output = lambda chroot, cmd: "2.14-5"
+    calls = []
+    apt.chroot_exec = lambda chroot, cmd: calls.append(cmd)
+    apt.stash_grub_efi("c")
+    if pkg is None:
+        assert calls == []
+        return
+    assert (tmp_path / "c/var/lib/fll/grub-efi").is_dir()
+    assert calls[0][:3] == ["sh", "-c", 'cd /var/lib/fll/grub-efi && exec "$@"']
+    assert calls[0][-2:] == ["download", f"{pkg}=2.14-5"]
+

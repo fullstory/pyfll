@@ -245,9 +245,11 @@ class PackageProfileMixin:
             efi = {"amd64": "grub-efi-amd64", "i386": "grub-efi-ia32",
                    "arm64": "grub-efi-arm64"}.get(arch)
             if efi and bios:
+                # the EFI package is stashed for Calamares (stash_grub_efi)
                 pkg_profile.packages.add(efi + "-bin")
             elif efi:
                 pkg_profile.packages.add(efi)
+            if efi:
                 # Calamares installs the EFI fallback loader too
                 pkg_profile.debconf.add(f"{efi} grub2/force_efi_extra_removable boolean true")
         elif bootloader == "systemd-boot":

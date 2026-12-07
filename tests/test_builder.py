@@ -353,43 +353,28 @@ def test_calamares_grub_does_not_offer_tpm2(tmp_path):
     assert "lukstpm2" not in (cala / "settings.conf").read_text()
 
 
-# shaped like aptosid's: phase comments ahead of the first show
-BIOS_SETTINGS = ("sequence:\n# Phase 1 - prepare.\n\n- show:\n  - welcome\n"
-                 "- exec:\n  - partition\n- show:\n  - finished\n")
-
-
-@pytest.mark.parametrize("bootloader, module, table, check", [
-    ("grub", True, "msdos", True), ("grub", False, "msdos", False),
-    ("grub-efi", True, "gpt", False), ("systemd-boot", True, "gpt", False),
+@pytest.mark.parametrize("bootloader, shipped, module, table, warns", [
+    ("grub", True, True, "msdos", []),
+    ("grub", True, False, "msdos", ["keep grub-pc"]),
+    ("grub", False, True, None, ["may pick GPT"]),
+    ("grub-efi", True, False, "gpt", []),
+    ("systemd-boot", True, False, "gpt", []),
 ])
-def test_calamares_bios_only(tmp_path, bootloader, module, table, check):
-    """grub media install BIOS only: MBR, and refused when booted UEFI."""
+def test_calamares_grub_table(tmp_path, caplog, bootloader, shipped, module, table, warns):
+    """grub media install BIOS on MBR; the settings package handles UEFI."""
     b = _calamares_builder(tmp_path, bootloader)
     cala = tmp_path / "chroot/etc/calamares"
-    (cala / "settings.conf").write_text(BIOS_SETTINGS)
-    (cala / "modules/partition.conf").write_text("requiredPartitionTableType: gpt\n")
+    part = "requiredPartitionTableType: gpt\n" if shipped else "#efiSystemPartition\n"
+    (cala / "modules/partition.conf").write_text(part)
     if module:
-        os.makedirs(tmp_path / "chroot/usr/lib/calamares/modules/aptosid-bios-only")
+        os.makedirs(tmp_path / "chroot/usr/lib/calamares/modules/aptosid-grub-efi")
     b.configure_calamares("chroot")
     b.configure_calamares("chroot")
-    part = (cala / "modules/partition.conf").read_text()
-    assert f"requiredPartitionTableType: {table}\n" in part
-    sequence = (cala / "settings.conf").read_text()
-    assert sequence.count("aptosid-bios-only") == (2 if check else 0)
-    if check:
-        assert sequence == ("sequence:\n# Phase 1 - prepare.\n\n"
-                            "- exec:\n  - aptosid-bios-only\n- show:\n  - welcome\n"
-                            "- exec:\n  - aptosid-bios-only\n  - partition\n"
-                            "- show:\n  - finished\n")
-
-
-def test_calamares_bios_only_warns_without_partition(tmp_path, caplog):
-    b = _calamares_builder(tmp_path, "grub")
-    cala = tmp_path / "chroot/etc/calamares"
-    (cala / "settings.conf").write_text("sequence:\n- show:\n  - welcome\n")
-    os.makedirs(tmp_path / "chroot/usr/lib/calamares/modules/aptosid-bios-only")
-    b.configure_calamares("chroot")
-    assert "UEFI boots not refused" in caplog.text
+    if table:
+        part = f"requiredPartitionTableType: {table}\n"
+    assert (cala / "modules/partition.conf").read_text() == part
+    found = [w for w in ("may pick GPT", "keep grub-pc") if w in caplog.text]
+    assert found == warns
 
 
 def test_calamares_grub_leaves_luksbootkeyfile_alone(tmp_path):

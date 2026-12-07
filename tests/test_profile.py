@@ -417,7 +417,8 @@ def test_expand_pkg_profile_arm64_grub_efi(tmp_path):
 def test_expand_pkg_profile_grub_efi_package(tmp_path, bootloader, want, unwanted):
     """An EFI only medium carries grub's EFI package, which an installed
     system needs to keep its ESP loader current; a BIOS one carries grub-pc
-    and only the EFI binaries, as the two packages conflict."""
+    and only the EFI binaries, as the two packages conflict, and stashes the
+    EFI package for Calamares."""
     profile_file = tmp_path / "minimal"
     profile_file.write_text("packages = hello\n")
     profile = _make_profile_expander([])
@@ -428,4 +429,4 @@ def test_expand_pkg_profile_grub_efi_package(tmp_path, bootloader, want, unwante
     assert want <= pkg_profile.packages
     assert not unwanted & pkg_profile.packages
     removable = "grub-efi-amd64 grub2/force_efi_extra_removable boolean true"
-    assert (removable in pkg_profile.debconf) == (bootloader == "grub-efi")
+    assert removable in pkg_profile.debconf

@@ -774,6 +774,8 @@ pyfll (2026.1) hesperides; urgency=low
     squashfs only.
   * Calamares on grub media installs on MBR only, and refuses to install
     when booted UEFI.
+  * Calamares on grub media installs when booted UEFI after all: on GPT,
+    with grub's EFI package in place of grub-pc.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

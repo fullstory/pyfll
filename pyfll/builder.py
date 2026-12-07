@@ -445,10 +445,10 @@ class FLLBuilder(
         fstype = self.conf["options"]["readonly_filesystem"]
         bootloader = self.conf["options"]["bootloader"]
 
-        def edit(relpath: str, subs: list) -> None:
+        def edit(relpath: str, subs: list) -> str:
             path = os.path.join(cala, relpath)
             if not os.path.isfile(path):
-                return
+                return ""
             with open(path) as fh:
                 text = fh.read()
             new = text
@@ -457,34 +457,24 @@ class FLLBuilder(
             if new != text:
                 with open(path, "w") as fh:
                     fh.write(new)
+            return new
 
         # readonly_fstype: unpackfsc source/sourcefs placeholder
         edit("modules/unpackfsc.conf", [(r"FLL_READONLY_FSTYPE", fstype)])
 
-        # grub-pc media install BIOS only, on MBR; the settings default is GPT
+        # grub media install BIOS on MBR; booted UEFI, the settings package
+        # puts GPT back and swaps in the stashed EFI package (stash_grub_efi)
         if bootloader == "grub":
-            edit("modules/partition.conf", [
+            part = edit("modules/partition.conf", [
                 (r"^requiredPartitionTableType: gpt$", "requiredPartitionTableType: msdos"),
             ])
-            # refuse when booted UEFI: at startup, and again ahead of
-            # partition, as the startup error dialog doesn't stop the pages
-            if os.path.isdir(os.path.join(self.temp, chroot,
-                                          "usr/lib/calamares/modules/aptosid-bios-only")):
-                edit("settings.conf", [
-                    (r"^(sequence:\n(?:[ \t]*(?:#.*)?\n)*)- show:",
-                     r"\1- exec:\n  - aptosid-bios-only\n- show:"),
-                    (r"^- exec:\n([ \t]*)- partition$",
-                     r"- exec:\n\1- aptosid-bios-only\n\1- partition"),
-                ])
-                settings = os.path.join(cala, "settings.conf")
-                sequence = ""
-                if os.path.isfile(settings):
-                    with open(settings) as fh:
-                        sequence = fh.read()
-                if not re.search(r"^[ \t]*- aptosid-bios-only\n[ \t]*- partition$",
-                                 sequence, re.MULTILINE):
-                    self.log.warning("%s - no partition job in Calamares' sequence, "
-                                     "UEFI boots not refused", chroot)
+            if not re.search(r"^requiredPartitionTableType: msdos$", part, re.MULTILINE):
+                self.log.warning("%s - no requiredPartitionTableType in Calamares' "
+                                 "partition.conf, BIOS installs may pick GPT", chroot)
+            if not os.path.isdir(os.path.join(self.temp, chroot,
+                                              "usr/lib/calamares/modules/aptosid-grub-efi")):
+                self.log.warning("%s - no aptosid-grub-efi Calamares module, "
+                                 "UEFI installs keep grub-pc", chroot)
 
         # bootloader: config defaults to grub (covers grub and grub-efi)
         if bootloader == "systemd-boot":
@@ -928,6 +918,7 @@ class FLLBuilder(
             self.prime_apt(chroot)
             self.pre_installation(chroot)
             self.install_packages(chroot)
+            self.stash_grub_efi(chroot)
             self.install_flatpaks(chroot)
             self.configure_locales(chroot)
             self.post_installation(chroot)

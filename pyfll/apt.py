@@ -844,6 +844,25 @@ class AptMixin:
         log_it(f"{chroot} - holding kernel packages: {' '.join(packages)}")
         self.chroot_exec(chroot, ["apt-mark", "hold"] + packages)
 
+    def stash_grub_efi(self, chroot: str) -> None:
+        """Stash grub's EFI package on a grub medium, for Calamares to swap
+        in for grub-pc on a UEFI install. Call right after install_packages,
+        while the mirror still has that version."""
+        efi = {"amd64": "grub-efi-amd64", "i386": "grub-efi-ia32"}.get(
+            self.conf["chroots"][chroot]["packages"]["arch"])
+        if self.conf["options"]["bootloader"] != "grub" or not efi:
+            return
+        version = self.chroot_output(
+            chroot, ["dpkg-query", "-W", "-f", "${Version}", efi + "-bin"]).strip()
+        stash = "/var/lib/fll/grub-efi"
+        os.makedirs(os.path.join(self.temp, chroot, stash.lstrip("/")), exist_ok=True)
+        self.log.info(f"{chroot} - stashing {efi} {version} in {stash}")
+        self.chroot_exec(chroot, [
+            "sh", "-c", f'cd {stash} && exec "$@"', "sh",
+            "apt-get", "-qq", "-o", "APT::Sandbox::User=root",
+            "download", f"{efi}={version}",
+        ])
+
     def zero_logs(self, chroot: str, dirname: str, filenames: list) -> None:
         """Truncate all log files."""
         chrootdir = os.path.relpath(dirname, os.path.join(self.temp, chroot))
