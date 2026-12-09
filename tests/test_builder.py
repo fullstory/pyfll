@@ -306,6 +306,7 @@ def test_calamares_systemd_boot_offers_tpm2(tmp_path):
     _, cala = _calamares_tpm2(tmp_path, "systemd-boot")
     part = (cala / "modules/partition.conf").read_text()
     assert "tpm2Unlock: true\n" in part and "#tpm2Unlock" not in part
+    assert "fido2Unlock: true\n" in part
     assert 'efiBootLoader: "systemd-boot"\n' in part
     assert "  - fstab\n  - lukstpm2\n  - shellprocess@desktop\n" in (cala / "settings.conf").read_text()
 
@@ -315,12 +316,14 @@ def test_calamares_systemd_boot_tpm2_twice(tmp_path):
     b.configure_calamares("chroot")
     assert (cala / "settings.conf").read_text().count("lukstpm2") == 1
     assert (cala / "modules/partition.conf").read_text().count("tpm2Unlock") == 1
+    assert (cala / "modules/partition.conf").read_text().count("fido2Unlock") == 1
 
 
 def test_calamares_systemd_boot_offers_tpm2_luksenroll(tmp_path):
     # the module's later name
     _, cala = _calamares_tpm2(tmp_path, "systemd-boot", module="luksenroll")
     assert "tpm2Unlock: true\n" in (cala / "modules/partition.conf").read_text()
+    assert "fido2Unlock: true\n" in (cala / "modules/partition.conf").read_text()
     sequence = (cala / "settings.conf").read_text()
     assert "  - fstab\n  - luksenroll\n  - shellprocess@desktop\n" in sequence
     assert "lukstpm2" not in sequence
@@ -329,6 +332,7 @@ def test_calamares_systemd_boot_offers_tpm2_luksenroll(tmp_path):
 def test_calamares_systemd_boot_without_lukstpm2(tmp_path):
     _, cala = _calamares_tpm2(tmp_path, "systemd-boot", lukstpm2=False)
     assert "tpm2Unlock: true" not in (cala / "modules/partition.conf").read_text()
+    assert "fido2Unlock" not in (cala / "modules/partition.conf").read_text()
     assert "lukstpm2" not in (cala / "settings.conf").read_text()
 
 
@@ -338,6 +342,7 @@ def test_calamares_systemd_boot_no_fstab_no_offer(tmp_path):
     _, cala = _calamares_tpm2(tmp_path, "systemd-boot", settings=settings)
     assert "lukstpm2" not in (cala / "settings.conf").read_text()
     assert "tpm2Unlock: true" not in (cala / "modules/partition.conf").read_text()
+    assert "fido2Unlock" not in (cala / "modules/partition.conf").read_text()
 
 
 def test_calamares_systemd_boot_tpm2_live_line_wins(tmp_path):
@@ -350,6 +355,7 @@ def test_calamares_systemd_boot_tpm2_live_line_wins(tmp_path):
 def test_calamares_grub_does_not_offer_tpm2(tmp_path):
     _, cala = _calamares_tpm2(tmp_path, "grub-efi")
     assert "tpm2Unlock: true" not in (cala / "modules/partition.conf").read_text()
+    assert "fido2Unlock" not in (cala / "modules/partition.conf").read_text()
     assert "lukstpm2" not in (cala / "settings.conf").read_text()
 
 

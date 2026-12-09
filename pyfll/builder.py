@@ -506,8 +506,9 @@ class FLLBuilder(
             os.makedirs(os.path.dirname(luks), exist_ok=True)
             with open(luks, "w") as fh:
                 fh.write(new)
-            # the initramfs unlocks, so offer a TPM2 token with a PIN, when
-            # this Calamares has the module to enrol it (lukstpm2 in older builds)
+            # the initramfs unlocks, so offer a TPM2 token with a PIN, or a
+            # security key, when this Calamares has the module to enrol it
+            # (lukstpm2 in older builds)
             enrol = next((m for m in ("luksenroll", "lukstpm2")
                           if glob.glob(os.path.join(self.temp, chroot,
                                                     "usr/lib/*/calamares/modules", m))), None)
@@ -525,11 +526,12 @@ class FLLBuilder(
                 # the offer without the job would leave the PIN unused
                 if not re.search(rf"^[ \t]*- {enrol}[ \t]*$", sequence, re.MULTILINE):
                     self.log.warning("%s - no %s in Calamares' sequence, "
-                                     "TPM unlock not offered", chroot, enrol)
+                                     "TPM or security key unlock not offered", chroot, enrol)
                 elif os.path.isfile(part):
                     with open(part) as fh:
                         text = fh.read()
-                    for line in ("tpm2Unlock: true", 'efiBootLoader: "systemd-boot"'):
+                    for line in ("tpm2Unlock: true", "fido2Unlock: true",
+                                 'efiBootLoader: "systemd-boot"'):
                         key = line.split(":")[0]
                         text, n = re.subn(rf"^{key}:.*$", line, text, count=1,
                                           flags=re.MULTILINE)

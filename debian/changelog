@@ -774,6 +774,8 @@ pyfll (2026.1) hesperides; urgency=low
     squashfs only.
   * Calamares on grub media installs on MBR when booted BIOS, and on GPT
     with grub's EFI package in place of grub-pc when booted UEFI.
+  * systemd-boot media also offer Calamares' "Unlock with a security
+    key".
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 
