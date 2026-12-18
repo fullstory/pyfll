@@ -12,6 +12,7 @@ packages = """
 	dosfstools
 	e2fsprogs
 	gdisk
+	iproute2
 	iputils-ping
 	iw
 	kbd

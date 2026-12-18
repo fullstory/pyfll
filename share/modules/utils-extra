@@ -14,7 +14,6 @@ packages = """
 	f2fs-tools
 	firewalld
 	ftp-ssl
-	iproute2
 	libnss-mdns
 	man-db
 	manpages
