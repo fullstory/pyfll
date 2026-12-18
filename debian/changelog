@@ -778,6 +778,8 @@ pyfll (2026.1) hesperides; urgency=low
     key".
   * utils-essential: add iproute2, moved from utils-extra, so every
     image has ip and ss.
+  * forensics: add libhivex-bin and libwin-hivex-perl, for reading and
+    editing Windows registry hives.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

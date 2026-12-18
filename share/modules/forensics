@@ -28,11 +28,13 @@ packages = """
 	libfshfs-utils
 	libfsntfs-utils
 	libfsxfs-utils
+	libhivex-bin
 	libluksde-utils
 	libqcow-utils
 	libvhdi-utils
 	libvmdk-utils
 	libvshadow-utils
+	libwin-hivex-perl
 	magicrescue
 	nilfs-tools
 	qemu-utils
