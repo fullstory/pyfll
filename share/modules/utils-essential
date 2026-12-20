@@ -23,6 +23,7 @@ packages = """
 	nftables
 	pkexec
 	plymouth
+		aptosid-art-plymouth-psamathe
 		plymouth-themes
 	rsync
 	systemd-coredump
