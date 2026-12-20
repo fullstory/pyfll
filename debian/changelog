@@ -782,6 +782,8 @@ pyfll (2026.1) hesperides; urgency=low
     editing Windows registry hives.
   * Ψαμάθη (psamathe) is the default theme: wallpaper, GRUB and
     Plymouth, and the sddm theme on LXQt.
+  * distro-xfce: install aptosid-art-wallpaper instead of aptosid-art-xfce,
+    whose splash Xfce 4.20 no longer reads.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

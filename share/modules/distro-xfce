@@ -6,5 +6,5 @@ packages = """
 	aptosid-settings-xfce
 	aptosid-settings-gtk-theme
 	aptosid-settings-qt-style
-	aptosid-art-xfce
+	aptosid-art-wallpaper
 """
