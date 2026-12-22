@@ -790,6 +790,11 @@ pyfll (2026.1) hesperides; urgency=low
   * Theme nemesis: the look before Ψαμάθη, for the boot screens, the
     installer and Plasma.
   * The login screen has the colours of the theme too.
+  * The gnome, cinnamon and lxde modules install the cursor and GTK
+    themes that the aptosid settings use, lxde has slick-greeter, and
+    mate has engrampa to open archives.
+  * distro-lxqt.postinst no longer copies panel.conf, aptosid-settings-
+    lxqt installs it.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

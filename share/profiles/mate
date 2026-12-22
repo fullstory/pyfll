@@ -23,6 +23,7 @@ packages = """
 	bibata-cursor-theme
 	blueman
 	celluloid
+	engrampa
 	eom
 	gimp
 	gnome-disk-utility

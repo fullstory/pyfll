@@ -10,6 +10,7 @@ packages = """
 	gnome-disk-utility
 	gnome-logs
 	gnome-system-monitor
+	gnome-themes-extra
 	ibus
 	mint-y-icons
 	nemo

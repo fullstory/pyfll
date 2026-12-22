@@ -3,11 +3,13 @@ desc = """
 """
 
 packages = """
+	bibata-cursor-theme
 	blueman
 	celluloid
 	gnome-themes-extra
 	gvfs-backends
 	gvfs-fuse
+	slick-greeter
 	srain
 	lightdm
 	lxde
