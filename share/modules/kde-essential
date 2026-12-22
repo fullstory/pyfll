@@ -22,6 +22,7 @@ packages = """
 	partitionmanager
 	plasma-desktop
 		# plasma-desktop recommends are still fscked
+		breeze-gtk-theme
 		kde-config-gtk-style
 		kde-config-screenlocker
 		khelpcenter
