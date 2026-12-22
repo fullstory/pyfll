@@ -336,6 +336,14 @@ class PackageProfileMixin:
                 self.expand_pkg_profile(chroot, profile_path, modules_dir)
             )
 
+        packages = multiline_to_list(self.theme["packages"])
+        if "aptosid-settings-kde" in chroot_profile.packages:
+            packages += multiline_to_list(self.theme["packages_kde"])
+        for package in packages:
+            chroot_profile.add_package(
+                package, f"themes/{self.conf['options']['theme']}"
+            )
+
         self.log.debug(f"debconf summary for {chroot}:")
         for item in sorted(chroot_profile.debconf):
             self.log.debug(f"  {item}")

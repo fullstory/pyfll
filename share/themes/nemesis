@@ -1,0 +1,22 @@
+desc = """
+	Nemesis, the default theme until Psamathe.
+"""
+
+packages = """
+	aptosid-art-grub-nemesis
+	aptosid-art-wallpaper-nemesis
+"""
+
+packages_kde = """
+	aptosid-art-kde-nemesis
+"""
+
+boot_theme        = bgrt
+FLL_WALLPAPER     = /usr/share/wallpapers/aptosid-nemesis
+FLL_GFXBOOT_THEME = aptosid-nemesis
+
+look_and_feel      = com.aptosid.kde.nemesis.desktop
+login_wallpaper    = /usr/share/wallpapers/aptosid-nemesis-plain
+konsole_profile    = aptosid-nemesis.profile
+yakuake_skin       = default
+calamares_branding = aptosid-nemesis

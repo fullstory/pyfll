@@ -120,7 +120,7 @@ bootstrapper        = mmdebstrap    # cdebootstrap | debootstrap | mmdebstrap
 readonly_filesystem = squashfs      # squashfs | erofs
 squashfs_comp       = zstd          # gzip | lz4 | lzo | xz | zstd
 apt_recommends      = no
-theme               = psamathe      # psamathe | psamathe-dusk | psamathe-light
+theme               = psamathe      # psamathe | psamathe-dusk | psamathe-light | nemesis
 ```
 
 `theme` names a file in `share/themes`. It sets the boot screens and the

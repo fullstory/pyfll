@@ -787,6 +787,8 @@ pyfll (2026.1) hesperides; urgency=low
   * New option theme: psamathe (default), psamathe-dusk, psamathe-light.
     It sets the boot screens and the installer, and on Plasma the login
     screen, lock screen and desktop too.
+  * Theme nemesis: the look before Ψαμάθη, for the boot screens, the
+    installer and Plasma.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

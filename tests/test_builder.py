@@ -510,3 +510,51 @@ def test_theme_without_plasma_warns(tmp_path, caplog):
     b.configure_theme("c")
     assert "is for Plasma" in caplog.text
     assert not (root / "etc/xdg").exists()
+
+
+def test_theme_nemesis(tmp_path):
+    b = _theme_builder(tmp_path, "theme = nemesis")
+    root = _theme_chroot(tmp_path, "com.aptosid.kde.nemesis.desktop")
+    os.makedirs(root / "etc/calamares/branding/aptosid-nemesis")
+    b.configure_theme("c")
+    xdg = root / "etc/xdg/fll-theme"
+    assert (xdg / "konsolerc").read_text() == (
+        "[Desktop Entry]\nDefaultProfile=aptosid-nemesis.profile\n")
+    assert (xdg / "yakuakerc").read_text() == "[Appearance]\nSkin=default\n"
+    assert "\nbranding: aptosid-nemesis\n" in (
+        root / "etc/calamares/settings.conf").read_text()
+
+
+@pytest.mark.parametrize("profile, kde", [("kde-lite", True), ("lxqt", False)])
+def test_theme_packages(tmp_path, profile, kde):
+    b = _theme_builder(tmp_path, "theme = nemesis")
+    b.conf["chroots"]["c"]["packages"]["profile"] = [profile]
+    packages = b.parse_package_profile("c").packages
+    assert "aptosid-art-grub-nemesis" in packages
+    assert ("aptosid-art-kde-nemesis" in packages) == kde
+
+
+@pytest.mark.parametrize("name, branding", [
+    ("psamathe", "aptosid"),
+    ("psamathe-dusk", "aptosid-dusk"),
+    ("nemesis", "aptosid-nemesis"),
+])
+def test_theme_refind_icon_and_banner(tmp_path, monkeypatch, name, branding):
+    b = _theme_builder(tmp_path, f"theme = {name}\nbootloader = refind")
+    root = tmp_path / "c"
+    os.makedirs(root / "usr/share/refind/refind")
+    (root / "usr/share/refind/refind/refind_x64.efi").write_text("efi")
+    os.makedirs(root / "etc/calamares/branding" / branding)
+    (root / "etc/calamares/branding" / branding / "aptosid-icon.png").write_text(branding)
+    os.makedirs(root / "usr/share/wallpapers")
+    (root / "usr/share/wallpapers/image.png").write_text(name)
+    wide = b.conf["distro"]["FLL_WALLPAPER"].lstrip("/") + "-wide.png"
+    os.symlink("image.png", root / wide)
+    os.makedirs(root / "boot")
+    (root / "boot/vmlinuz-1").write_text("kernel")
+    (root / "boot/initrd.img-1").write_text("initrd")
+    monkeypatch.setattr(b, "exec_cmd", lambda *a, **k: None)
+    b.stage_refind("c")
+    boot = tmp_path / "staging/efi/EFI/BOOT"
+    assert (boot / "icons/os_aptosid.png").read_text() == branding
+    assert (boot / "background.png").read_text() == name

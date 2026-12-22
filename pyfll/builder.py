@@ -504,6 +504,16 @@ class FLLBuilder(
             'export XDG_CONFIG_DIRS="/etc/xdg/fll-theme:${XDG_CONFIG_DIRS:-/etc/xdg}"\n',
         )
         write("etc/xdg/fll-theme/kdeglobals", f"[KDE]\nLookAndFeelPackage={lnf}\n")
+        if self.theme["konsole_profile"]:
+            write(
+                "etc/xdg/fll-theme/konsolerc",
+                f"[Desktop Entry]\nDefaultProfile={self.theme['konsole_profile']}\n",
+            )
+        if self.theme["yakuake_skin"]:
+            write(
+                "etc/xdg/fll-theme/yakuakerc",
+                f"[Appearance]\nSkin={self.theme['yakuake_skin']}\n",
+            )
 
         wallpaper = self.theme["login_wallpaper"]
         if wallpaper:

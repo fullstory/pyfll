@@ -542,9 +542,10 @@ class BootloaderMixin:
         icons_staging = os.path.join(efi_boot_dir, "icons")
         icon_dst = os.path.join(icons_staging, icon_name)
         if not os.path.isfile(icon_dst):
+            branding = self.theme["calamares_branding"] or distro
             icon_src = os.path.join(
                 chroot_dir,
-                f"etc/calamares/branding/{distro}/{distro}-icon.png",
+                f"etc/calamares/branding/{branding}/{distro}-icon.png",
             )
             if os.path.isfile(icon_src):
                 self.log.debug(f"{chroot} - staging rEFInd distro icon: {icon_name}")
