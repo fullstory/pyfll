@@ -789,6 +789,7 @@ pyfll (2026.1) hesperides; urgency=low
     screen, lock screen and desktop too.
   * Theme nemesis: the look before Ψαμάθη, for the boot screens, the
     installer and Plasma.
+  * The login screen has the colours of the theme too.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

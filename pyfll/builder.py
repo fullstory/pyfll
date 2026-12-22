@@ -515,6 +515,18 @@ class FLLBuilder(
                 f"[Appearance]\nSkin={self.theme['yakuake_skin']}\n",
             )
 
+        # the login screen's user does not see the override above
+        if os.path.isfile(
+            os.path.join(chroot_dir, "usr/lib/tmpfiles.d/plasmalogin.conf")
+        ):
+            home, owner = "/var/lib/plasmalogin/.config", "plasmalogin plasmalogin"
+            write(
+                "etc/tmpfiles.d/fll-theme.conf",
+                f"d {home} 0700 {owner}\n"
+                f"f {home}/kdeglobals 0600 {owner} - "
+                f"[KDE]\\nLookAndFeelPackage={lnf}\\n\n",
+            )
+
         wallpaper = self.theme["login_wallpaper"]
         if wallpaper:
             group = "[Greeter][Wallpaper][org.kde.image][General]"

@@ -558,3 +558,21 @@ def test_theme_refind_icon_and_banner(tmp_path, monkeypatch, name, branding):
     boot = tmp_path / "staging/efi/EFI/BOOT"
     assert (boot / "icons/os_aptosid.png").read_text() == branding
     assert (boot / "background.png").read_text() == name
+
+
+@pytest.mark.parametrize("name, lnf", [
+    ("psamathe-light", "com.aptosid.kde.light.desktop"),
+    ("nemesis", "com.aptosid.kde.nemesis.desktop"),
+])
+def test_theme_login_screen_colours(tmp_path, name, lnf):
+    b = _theme_builder(tmp_path, f"theme = {name}")
+    root = _theme_chroot(tmp_path, lnf)
+    conf = root / "etc/tmpfiles.d/fll-theme.conf"
+    b.configure_theme("c")
+    assert not conf.exists()
+    os.makedirs(root / "usr/lib/tmpfiles.d")
+    (root / "usr/lib/tmpfiles.d/plasmalogin.conf").write_text("")
+    b.configure_theme("c")
+    line = conf.read_text().splitlines()[1]
+    assert line.startswith("f /var/lib/plasmalogin/.config/kdeglobals 0600 ")
+    assert line.endswith(f" - [KDE]\\nLookAndFeelPackage={lnf}\\n")
