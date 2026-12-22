@@ -1,0 +1,9 @@
+desc = """
+	Psamathe at dawn, with a light Plasma desktop.
+"""
+
+boot_theme        = aptosid-psamathe
+FLL_WALLPAPER     = /usr/share/wallpapers/aptosid-psamathe
+FLL_GFXBOOT_THEME = aptosid-psamathe
+
+look_and_feel = com.aptosid.kde.light.desktop

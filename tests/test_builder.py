@@ -2,6 +2,8 @@
 # Copyright (C) 2026 Kel Modderman <kelvmod@gmail.com>
 
 import argparse
+import configparser
+import io
 import logging
 import os
 import shutil
@@ -387,3 +389,124 @@ def test_calamares_grub_leaves_luksbootkeyfile_alone(tmp_path):
     b = _calamares_builder(tmp_path, "grub", LUKS_DEFAULT)
     b.configure_calamares("chroot")
     assert not (tmp_path / "chroot/etc/calamares/modules/luksbootkeyfile.conf").exists()
+
+
+def _theme_builder(tmp_path, options="", distro=""):
+    config = tmp_path / "fll.conf"
+    config.write_text(f"[options]\n{options}\n[distro]\n{distro}\n[chroots]\n    [[c]]\n")
+    b = FLLBuilder.__new__(FLLBuilder)
+    b.log = logging.getLogger("test_builder")
+    b.timestamp = "202601010000"
+    b.run_id = "cafe0123"
+    b.temp = str(tmp_path)
+    b.opts = argparse.Namespace(
+        config=str(config),
+        share=os.path.join(os.path.dirname(__file__), os.pardir, "share"),
+        output_dir=str(tmp_path), uid=os.getuid(), gid=os.getgid(),
+    )
+    b.init_configuration()
+    b.profiles = {"c": argparse.Namespace(desktops={"plasma"})}
+    return b
+
+
+def _theme_chroot(tmp_path, *lnf):
+    cala = tmp_path / "c/etc/calamares"
+    os.makedirs(cala / "branding/aptosid-dusk")
+    (cala / "settings.conf").write_text("# branding: x\nbranding: aptosid\nsequence:\n")
+    for name in lnf:
+        os.makedirs(tmp_path / "c/usr/share/plasma/look-and-feel" / name)
+    return tmp_path / "c"
+
+
+THEMES = os.path.join(os.path.dirname(__file__), os.pardir, "share", "themes")
+
+
+@pytest.mark.parametrize("name", sorted(os.listdir(THEMES)))
+def test_theme_fills_in_boot_screens(tmp_path, name):
+    b = _theme_builder(tmp_path, f"theme = {name}")
+    assert b.conf["options"]["boot_theme"] == b.theme["boot_theme"]
+    assert b.conf["distro"]["FLL_WALLPAPER"] == b.theme["FLL_WALLPAPER"]
+    assert b.conf["distro"]["FLL_GFXBOOT_THEME"] == b.theme["FLL_GFXBOOT_THEME"]
+
+
+def test_theme_default_is_psamathe(tmp_path):
+    b = _theme_builder(tmp_path)
+    assert b.conf["options"]["boot_theme"] == "aptosid-psamathe"
+    assert b.conf["distro"]["FLL_WALLPAPER"] == "/usr/share/wallpapers/aptosid-psamathe"
+    assert b.conf["distro"]["FLL_GFXBOOT_THEME"] == "aptosid-psamathe"
+
+
+def test_theme_yields_to_explicit_settings(tmp_path):
+    b = _theme_builder(tmp_path, "theme = psamathe-dusk\nboot_theme = bgrt",
+                       "FLL_WALLPAPER = /mine")
+    assert b.conf["options"]["boot_theme"] == "bgrt"
+    assert b.conf["distro"]["FLL_WALLPAPER"] == "/mine"
+    assert b.conf["distro"]["FLL_GFXBOOT_THEME"] == "aptosid-psamathe-dusk"
+
+
+def test_theme_settings_not_written_back(tmp_path):
+    """Else changing theme in a published fll.conf would not change them."""
+    b = _theme_builder(tmp_path, "theme = psamathe-dusk")
+    b.write_configuration()
+    written = (tmp_path / "aptosid-202601010000.cafe0123.fll.conf").read_text()
+    assert "theme = psamathe-dusk" in written
+    assert "boot_theme" not in written and "FLL_WALLPAPER" not in written
+
+
+def test_theme_unknown(tmp_path, caplog):
+    with pytest.raises(FllError):
+        _theme_builder(tmp_path, "theme = dusk")
+    assert "psamathe-dusk" in caplog.text
+
+
+def test_theme_default_leaves_desktop_alone(tmp_path):
+    b = _theme_builder(tmp_path)
+    root = _theme_chroot(tmp_path, "com.aptosid.kde.desktop")
+    b.configure_theme("c")
+    assert not (root / "etc/xdg").exists()
+    assert not (root / "etc/plasmalogin.conf").exists()
+    assert "\nbranding: aptosid\n" in (root / "etc/calamares/settings.conf").read_text()
+
+
+def test_theme_dusk(tmp_path):
+    b = _theme_builder(tmp_path, "theme = psamathe-dusk")
+    root = _theme_chroot(tmp_path, "com.aptosid.kde.dusk.desktop")
+    b.configure_theme("c")
+    assert (root / "etc/xdg/fll-theme/kdeglobals").read_text() == (
+        "[KDE]\nLookAndFeelPackage=com.aptosid.kde.dusk.desktop\n")
+    plain = "/usr/share/wallpapers/aptosid-psamathe-dusk-plain"
+    assert f"\nImage={plain}/\n" in (root / "etc/xdg/fll-theme/kscreenlockerrc").read_text()
+    login = (root / "etc/plasmalogin.conf").read_text()
+    assert login.startswith("[Greeter][Wallpaper][org.kde.image][General]\n"
+                            f"Image=file://{plain}.png\n")
+    # Calamares' displaymanager module rewrites the file with configparser
+    conf = configparser.ConfigParser(strict=False)
+    conf.optionxform = str
+    conf.read_string(login)
+    conf.add_section("Autologin")
+    rewritten = io.StringIO()
+    conf.write(rewritten, space_around_delimiters=False)
+    assert rewritten.getvalue().startswith(login)
+    settings = (root / "etc/calamares/settings.conf").read_text()
+    assert settings == "# branding: x\nbranding: aptosid-dusk\nsequence:\n"
+    env = root / "etc/xdg/plasma-workspace/env/fll-theme.sh"
+    out = subprocess.run(["sh", "-c", f". {env}; echo $XDG_CONFIG_DIRS"],
+                         env={}, capture_output=True, text=True, check=True).stdout
+    assert out == "/etc/xdg/fll-theme:/etc/xdg\n"
+
+
+def test_theme_light_keeps_dawn_login(tmp_path):
+    b = _theme_builder(tmp_path, "theme = psamathe-light")
+    root = _theme_chroot(tmp_path, "com.aptosid.kde.light.desktop")
+    b.configure_theme("c")
+    assert (root / "etc/xdg/fll-theme/kdeglobals").is_file()
+    assert not (root / "etc/xdg/fll-theme/kscreenlockerrc").exists()
+    assert not (root / "etc/plasmalogin.conf").exists()
+
+
+def test_theme_without_plasma_warns(tmp_path, caplog):
+    b = _theme_builder(tmp_path, "theme = psamathe-dusk")
+    root = _theme_chroot(tmp_path)
+    b.configure_theme("c")
+    assert "is for Plasma" in caplog.text
+    assert not (root / "etc/xdg").exists()

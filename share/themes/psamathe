@@ -1,0 +1,7 @@
+desc = """
+	Psamathe at dawn. The desktop packages default to this one.
+"""
+
+boot_theme        = aptosid-psamathe
+FLL_WALLPAPER     = /usr/share/wallpapers/aptosid-psamathe
+FLL_GFXBOOT_THEME = aptosid-psamathe

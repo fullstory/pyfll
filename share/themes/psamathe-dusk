@@ -1,0 +1,11 @@
+desc = """
+	Psamathe at dusk.
+"""
+
+boot_theme        = aptosid-psamathe-dusk
+FLL_WALLPAPER     = /usr/share/wallpapers/aptosid-psamathe-dusk
+FLL_GFXBOOT_THEME = aptosid-psamathe-dusk
+
+look_and_feel      = com.aptosid.kde.dusk.desktop
+login_wallpaper    = /usr/share/wallpapers/aptosid-psamathe-dusk-plain
+calamares_branding = aptosid-dusk

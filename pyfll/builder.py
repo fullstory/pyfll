@@ -185,6 +185,31 @@ class FLLBuilder(
         )
         self.validate_configobj(self.conf)
         self.validate_bootloader_arch()
+        self.init_theme()
+
+    def init_theme(self) -> None:
+        """Read the theme's file, and take from it the boot screen settings
+        the configuration leaves unset."""
+        name = self.conf["options"]["theme"]
+        themes_dir = os.path.join(self.opts.share, "themes")
+        themes = sorted(os.listdir(themes_dir))
+        if name not in themes:
+            self.log.critical(f"theme={name!r} is not one of: {' '.join(themes)}")
+            raise FllError
+        self.theme = self._read_configobj(
+            os.path.join(themes_dir, name),
+            configspec=os.path.join(self.opts.share, "fll.theme.spec"),
+        )
+        for section, key in (
+            ("options", "boot_theme"),
+            ("distro", "FLL_WALLPAPER"),
+            ("distro", "FLL_GFXBOOT_THEME"),
+        ):
+            conf = self.conf[section]
+            if key in conf.defaults:
+                conf[key] = self.theme[key]
+                # still a default, which write_configuration leaves out
+                conf.defaults.append(key)
 
     def validate_bootloader_arch(self) -> None:
         """The grub bootloader stages an i386-pc El Torito image, so it needs
@@ -388,6 +413,7 @@ class FLLBuilder(
 
         self.write_ssh_authorized_keys(chroot)
         self.configure_calamares(chroot)
+        self.configure_theme(chroot)
 
         self.log.debug("writing final apt sources.list(s)")
         self.write_apt_lists(chroot, cached=self.opts.apt_cache)
@@ -425,6 +451,73 @@ class FLLBuilder(
         os.makedirs(dest_dir, exist_ok=True)
         shutil.copy(keyfile, dest)
         os.chmod(dest, 0o644)
+
+    def configure_theme(self, chroot: str) -> None:
+        """Make the theme the default of the Plasma desktop, lock screen and
+        login screen, and of the installer.
+
+        Plasma's defaults are conffiles of aptosid-settings-kde. Editing them
+        would have dpkg prompt when they next change, so they are overridden
+        from a directory of our own, ahead of /etc/xdg."""
+        chroot_dir = os.path.join(self.temp, chroot)
+        name = self.conf["options"]["theme"]
+
+        def write(relpath: str, text: str) -> None:
+            path = os.path.join(chroot_dir, relpath)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w") as fh:
+                fh.write(text)
+            os.chmod(path, 0o644)
+
+        branding = self.theme["calamares_branding"]
+        settings = os.path.join(chroot_dir, "etc/calamares/settings.conf")
+        if branding and os.path.isfile(settings):
+            if os.path.isdir(
+                os.path.join(chroot_dir, "etc/calamares/branding", branding)
+            ):
+                with open(settings) as fh:
+                    text = fh.read()
+                write(
+                    "etc/calamares/settings.conf",
+                    re.sub(r"^branding:.*", f"branding: {branding}", text,
+                           flags=re.MULTILINE),
+                )
+            else:
+                self.log.warning(f"{chroot} - no Calamares branding {branding}")
+
+        lnf = self.theme["look_and_feel"]
+        if not lnf:
+            return
+        if not os.path.isdir(
+            os.path.join(chroot_dir, "usr/share/plasma/look-and-feel", lnf)
+        ):
+            if self.profiles[chroot].desktops:
+                self.log.warning(
+                    f"{chroot} - theme {name} is for Plasma, other desktops "
+                    "keep their own look"
+                )
+            return
+
+        self.log.debug(f"{chroot} - setting {name} plasma theme")
+        write(
+            "etc/xdg/plasma-workspace/env/fll-theme.sh",
+            'export XDG_CONFIG_DIRS="/etc/xdg/fll-theme:${XDG_CONFIG_DIRS:-/etc/xdg}"\n',
+        )
+        write("etc/xdg/fll-theme/kdeglobals", f"[KDE]\nLookAndFeelPackage={lnf}\n")
+
+        wallpaper = self.theme["login_wallpaper"]
+        if wallpaper:
+            group = "[Greeter][Wallpaper][org.kde.image][General]"
+            write(
+                "etc/xdg/fll-theme/kscreenlockerrc",
+                f"{group}\nImage={wallpaper}/\nPreviewImage={wallpaper}/\n",
+            )
+            # aptosid-settings-kde's file in /usr/lib beats plasmalogin.conf.d
+            write(
+                "etc/plasmalogin.conf",
+                f"{group}\nImage=file://{wallpaper}.png\n"
+                f"PreviewImage=file://{wallpaper}.png\n",
+            )
 
     def configure_calamares(self, chroot: str) -> None:
         """Bake the live-media-derived Calamares settings into the chroot so

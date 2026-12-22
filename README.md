@@ -120,7 +120,11 @@ bootstrapper        = mmdebstrap    # cdebootstrap | debootstrap | mmdebstrap
 readonly_filesystem = squashfs      # squashfs | erofs
 squashfs_comp       = zstd          # gzip | lz4 | lzo | xz | zstd
 apt_recommends      = no
+theme               = psamathe      # psamathe | psamathe-dusk | psamathe-light
 ```
+
+`theme` names a file in `share/themes`. It sets the boot screens and the
+installer, and on Plasma the login screen, lock screen and desktop too.
 
 `grub` boots live on BIOS and UEFI but is squashfs only, so it takes no
 `--persist`; the other bootloaders are UEFI only.
