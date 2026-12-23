@@ -478,7 +478,7 @@ def test_theme_dusk(tmp_path):
     assert f"\nImage={plain}/\n" in (root / "etc/xdg/fll-theme/kscreenlockerrc").read_text()
     login = (root / "etc/plasmalogin.conf").read_text()
     assert login.startswith("[Greeter][Wallpaper][org.kde.image][General]\n"
-                            f"Image=file://{plain}.png\n")
+                            f"Image=file://{plain}/\n")
     # Calamares' displaymanager module rewrites the file with configparser
     conf = configparser.ConfigParser(strict=False)
     conf.optionxform = str

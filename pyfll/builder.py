@@ -537,8 +537,8 @@ class FLLBuilder(
             # aptosid-settings-kde's file in /usr/lib beats plasmalogin.conf.d
             write(
                 "etc/plasmalogin.conf",
-                f"{group}\nImage=file://{wallpaper}.png\n"
-                f"PreviewImage=file://{wallpaper}.png\n",
+                f"{group}\nImage=file://{wallpaper}/\n"
+                f"PreviewImage=file://{wallpaper}/\n",
             )
 
     def configure_calamares(self, chroot: str) -> None:
