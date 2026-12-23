@@ -4,13 +4,19 @@ desc = """
 
 packages = """
 	7zip
+	btop
 	gnome-disk-utility
 	gparted
 	gvfs-backends
+	irssi
 	mpv
+	ncdu
+	network-manager-tui
 	pqiv
 	pulsemixer
-	qalculate-gtk
+	python3-pil
+	qalc
+	ranger
 	thunar-archive-plugin
 	thunar-font-manager
 	thunar-volman
