@@ -20,21 +20,18 @@ modules = """
 """
 
 packages = """
+	atril
 	blueman
 	brasero
 	celluloid
 	dia
 	eog
-	evince
 	evolution-data-server
 	gimp
 	libreoffice-gtk3
 		gstreamer1.0-gtk3
 	orca
 	remmina
-	rhythmbox
-	rhythmbox-plugin-cdrecorder
-	rhythmbox-plugins
 	seahorse
 	transmission-gtk
 """

@@ -16,6 +16,8 @@ packages = """
 	gtklock
 	kanshi
 	kitty
+	nwg-look
+	xwayland
 	zoitechat
 	labwc
 		labwc-menu-generator

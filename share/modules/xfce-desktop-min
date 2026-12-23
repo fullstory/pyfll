@@ -4,6 +4,8 @@ desc = """
 
 
 packages = """
+	7zip
+	atril
 	bibata-cursor-theme
 	desktop-file-utils
 	gnome-icon-theme
@@ -12,6 +14,8 @@ packages = """
 	lightdm
 	mousepad
 	network-manager-applet
+	ristretto
+	tumbler
 	zoitechat
 	hunspell-en-us
 	libglib2.0-bin

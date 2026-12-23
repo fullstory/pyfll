@@ -4,19 +4,14 @@ desc = """
 
 packages = """
 	celluloid
-	eog
-	eog-plugins
-	evince
 	gimp
 	liferea
-	loupe
 	gnome-commander
 	gnome-control-center
 	gnome-font-viewer
 	libreoffice-gtk3
 		gstreamer1.0-gtk3
 	qalculate-gtk
-	rhythmbox
 	seahorse
 	transmission-gtk
 	guake

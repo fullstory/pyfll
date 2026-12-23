@@ -3,11 +3,11 @@ desc = """
 """
 
 packages = """
-	eog
 	brasero
 	gnome-calculator
+	loupe
+	papers
 	yelp
 	gnome-applets
-	evince
 	epiphany
 """

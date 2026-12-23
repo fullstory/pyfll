@@ -13,7 +13,6 @@ packages = """
 		librsvg2-common
 	greetd
 	grim
-	gtklock
 	hyprcursor-util
 	hypridle
 	hyprland
@@ -23,8 +22,11 @@ packages = """
 	hyprpaper
 	hyprpicker
 	hyprshutdown
+	hyprsunset
 	kanshi
 	kitty
+	nwg-look
+	xwayland
 	zoitechat
 	mako-notifier
 	mint-y-icons
@@ -45,7 +47,6 @@ packages = """
 	wl-clipboard
 	wlogout
 	wofi
-	wlopm
 	xdg-desktop-portal-gtk
 	xdg-desktop-portal-hyprland
 	zenity

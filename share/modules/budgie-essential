@@ -4,6 +4,7 @@ desc = """
 """
 
 packages = """
+	atril
 	bibata-cursor-theme
 	budgie-app-launcher-applet
 	budgie-applications-menu-applet
@@ -44,7 +45,6 @@ packages = """
 	budgie-workspace-wallpaper-applet
 	celluloid
 	eom
-	evince
 	evolution-data-server
 	gedit
 	gir1.2-budgie-3.0
@@ -68,6 +68,7 @@ packages = """
 	swaylock
 	xdg-desktop-portal-gtk
 	xdg-desktop-portal-wlr
+	xwayland
 	zenity
 	zoitechat
 """

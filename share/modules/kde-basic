@@ -11,6 +11,7 @@ packages = """
 	kcalc
 	kdeconnect
 	okular
+	okular-extra-backends
 	plasma-bigscreen
 	plasma-browser-integration
 	plasma-firewall

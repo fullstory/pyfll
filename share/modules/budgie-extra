@@ -7,6 +7,5 @@ packages = """
 	gimp
 	gnome-font-viewer
 	libreoffice-gtk3
-	rhythmbox
 	seahorse
 """

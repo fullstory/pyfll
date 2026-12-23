@@ -8,7 +8,6 @@ packages = """
 	qdiskinfo
 	mpv
 		yt-dlp
-	nomacs
 	transmission-qt
 	wireshark
 """

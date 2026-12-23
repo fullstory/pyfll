@@ -3,17 +3,18 @@ desc = """
 """
 
 packages = """
-	file-roller
+	7zip
 	gnome-disk-utility
 	gparted
 	gvfs-backends
 	mpv
-	pavucontrol
 	pqiv
+	pulsemixer
 	qalculate-gtk
 	thunar-archive-plugin
 	thunar-font-manager
 	thunar-volman
 	tumbler
+	xarchiver
 	zathura
 """

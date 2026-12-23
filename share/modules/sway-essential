@@ -24,6 +24,7 @@ packages = """
 	mousepad
 	network-manager
 	network-manager-applet
+	nwg-look
 	playerctl
 	slurp
 	swappy
@@ -42,5 +43,6 @@ packages = """
 	wofi
 	xdg-desktop-portal-gtk
 	xdg-desktop-portal-wlr
+	xwayland
 	zenity
 """

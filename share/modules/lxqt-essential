@@ -7,6 +7,7 @@ packages = """
 	dbus-user-session
 	dbus-x11
 	gnome-themes-extra
+	kimageformat6-plugins
 	lxqt-core
 		lximage-qt
 		lxqt-about
@@ -35,4 +36,5 @@ packages = """
 	sddm
 	xdg-desktop-portal-gtk
 	xscreensaver
+	xwayland
 """

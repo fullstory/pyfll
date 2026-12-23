@@ -3,24 +3,25 @@ desc = """
 """
 
 packages = """
+	7zip
 	bibata-cursor-theme
 	blueman
-	celluloid
 	gnome-themes-extra
 	gvfs-backends
 	gvfs-fuse
+	parole
 	slick-greeter
 	srain
 	lightdm
 	lxde
 		lxde-common
-	lxmusic
 	lxlauncher
 	lxtask
 	mint-y-icons
 	mupdf
 	network-manager-applet
 	scrot
+	unzip
 	xscreensaver
 	zenity
 """

@@ -16,3 +16,7 @@ packages = """
 packages_amd64 = """
 	qpdfview
 """
+
+packages_arm64 = """
+	qpdfview
+"""
