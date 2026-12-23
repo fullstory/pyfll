@@ -33,5 +33,6 @@ packages = """
 	openbox
 		obconf-qt
 	sddm
+	xdg-desktop-portal-gtk
 	xscreensaver
 """

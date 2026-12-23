@@ -43,5 +43,6 @@ packages = """
 	powerdevil
 	#sddm
 	#sddm-theme-breeze
+	xdg-desktop-portal-gtk
 	xdg-desktop-portal-kde
 """
