@@ -4,7 +4,6 @@ desc = """
 
 packages = """
 	aptosid-settings-xfce
-	aptosid-settings-gtk-theme
-	aptosid-settings-qt-style
+	qt6-gtk-platformtheme
 	aptosid-art-wallpaper
 """

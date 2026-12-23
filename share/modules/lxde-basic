@@ -20,6 +20,7 @@ packages = """
 	mint-y-icons
 	mupdf
 	network-manager-applet
+	scrot
 	xscreensaver
 	zenity
 """

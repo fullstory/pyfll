@@ -6,5 +6,4 @@ packages = """
 	aptosid-art-sddm-psamathe
 	aptosid-art-wallpaper
 	aptosid-settings-lxqt
-	aptosid-settings-qt-style
 """

@@ -5,6 +5,5 @@ desc = """
 packages = """
 	aptosid-art-wallpaper
 	aptosid-settings-sway
-	aptosid-settings-gtk-theme
-	aptosid-settings-qt-style
+	qt6-gtk-platformtheme
 """

@@ -6,6 +6,5 @@ packages = """
 	## aptosid-art-mate
 	aptosid-art-wallpaper
 	aptosid-settings-mate
-	aptosid-settings-gtk-theme
-	aptosid-settings-qt-style
+	qt6-gtk-platformtheme
 """
