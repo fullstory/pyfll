@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Copyright (C) 2026 Kel Modderman <kelvmod@gmail.com>
 
+import os
 import shlex
 import subprocess
 import uuid
@@ -86,16 +87,13 @@ def uuidgen() -> str:
 
 
 def host_timezone() -> str:
-    """Return timezone of host system."""
+    """Return timezone of host system: the zone /etc/localtime links to."""
     try:
-        tz = subprocess.run(
-            ["timedatectl", "show", "--property=Timezone", "--value"],
-            capture_output=True,
-            check=True,
-        )
-    except (FileNotFoundError, subprocess.CalledProcessError) as exc:
-        raise FllError(f"could not determine host timezone via timedatectl: {exc}")
-    timezone = tz.stdout.decode().strip("\n")
+        timezone = os.readlink("/etc/localtime").partition("/zoneinfo/")[2]
+    except FileNotFoundError:
+        return "UTC"
+    except OSError:
+        timezone = ""
     if not timezone:
-        raise FllError("timedatectl returned an empty timezone")
+        raise FllError("could not determine host timezone from /etc/localtime")
     return timezone

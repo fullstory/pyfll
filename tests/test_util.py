@@ -92,40 +92,28 @@ def test_multiline_to_list_skips_blank_and_comment_lines():
     assert multiline_to_list(text) == ["foo", "bar"]
 
 
-def test_host_timezone_missing_binary_raises_fllerror(monkeypatch):
-    def fake_run(*a, **k):
-        raise FileNotFoundError("no such file: timedatectl")
+def fake_localtime(monkeypatch, target):
+    def readlink(path):
+        if isinstance(target, OSError):
+            raise target
+        return target
 
-    monkeypatch.setattr(util.subprocess, "run", fake_run)
-
-    with pytest.raises(FllError):
-        host_timezone()
-
-
-def test_host_timezone_failing_command_raises_fllerror(monkeypatch):
-    def fake_run(cmd, capture_output=False, check=False):
-        raise subprocess.CalledProcessError(1, cmd)
-
-    monkeypatch.setattr(util.subprocess, "run", fake_run)
-
-    with pytest.raises(FllError):
-        host_timezone()
+    monkeypatch.setattr(util.os, "readlink", readlink)
 
 
-def test_host_timezone_empty_output_raises_fllerror(monkeypatch):
-    class FakeResult:
-        stdout = b""
-
-    monkeypatch.setattr(util.subprocess, "run", lambda *a, **k: FakeResult())
-
-    with pytest.raises(FllError):
-        host_timezone()
-
-
-def test_host_timezone_success(monkeypatch):
-    class FakeResult:
-        stdout = b"Australia/Brisbane\n"
-
-    monkeypatch.setattr(util.subprocess, "run", lambda *a, **k: FakeResult())
-
+@pytest.mark.parametrize("prefix", ["/usr/share", "../usr/share"])
+def test_host_timezone_from_localtime(monkeypatch, prefix):
+    fake_localtime(monkeypatch, f"{prefix}/zoneinfo/Australia/Brisbane")
     assert host_timezone() == "Australia/Brisbane"
+
+
+def test_host_timezone_without_localtime_is_utc(monkeypatch):
+    fake_localtime(monkeypatch, FileNotFoundError())
+    assert host_timezone() == "UTC"
+
+
+@pytest.mark.parametrize("target", ["/somewhere/else", OSError("not a link")])
+def test_host_timezone_unreadable_raises_fllerror(monkeypatch, target):
+    fake_localtime(monkeypatch, target)
+    with pytest.raises(FllError):
+        host_timezone()
