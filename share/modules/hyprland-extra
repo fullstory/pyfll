@@ -23,4 +23,7 @@ packages = """
 	tumbler
 	xarchiver
 	zathura
+	zathura-cb
+	zathura-djvu
+	zathura-ps
 """
