@@ -300,7 +300,9 @@ def inject_cmdline_param_into_esp(
     The mount is always cleaned up, even on error.
     """
     with tempfile.TemporaryDirectory() as mnt:
-        run_process(["mount", esp_dev, mnt], verbose=verbose, log_fn=log_fn)
+        run_process(
+            ["mount", "-t", "vfat", esp_dev, mnt], verbose=verbose, log_fn=log_fn
+        )
         try:
             _patch_grub_efi_kernels_cfg(mnt, param, value, verbose=verbose, log_fn=log_fn)
             _patch_systemd_boot_entries(mnt, param, value, verbose=verbose, log_fn=log_fn)
