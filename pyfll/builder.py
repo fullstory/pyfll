@@ -701,6 +701,8 @@ class FLLBuilder(
 
             shutil.copy(exclude_file, os.path.join(chroot_dir, "fll"))
             cmd.extend(["-wildcards", "-ef", "/fll/fll_rootfs_exclusions"])
+            # in a user namespace the live /proc and /sys belong to nobody
+            cmd.extend(["-p", "proc m 555 0 0", "-p", "sys m 555 0 0"])
 
             squashfs_comp = self.conf["options"].get("squashfs_comp")
             if squashfs_comp in ["gzip", "lz4", "lzo", "xz", "zstd"]:

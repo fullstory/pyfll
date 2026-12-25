@@ -164,6 +164,25 @@ def test_squashfs_xz_bcj_filter_follows_arch(tmp_path, arch, bcj):
         assert "-Xbcj" not in cmd
 
 
+def test_squashfs_mount_points_belong_to_root(tmp_path):
+    """mksquashfs packs the live root, and in a user namespace the mounted
+    proc and sys show the host's root as nobody."""
+    b = FLLBuilder.__new__(FLLBuilder)
+    b.log = logging.getLogger("test_builder")
+    b.temp = str(tmp_path)
+    b.opts = argparse.Namespace(share=SHARE_DIR)
+    b.conf = {"options": {"readonly_filesystem": "squashfs"}, "chroots": {"c": {}}}
+    b.get_distro_imagefile = lambda chroot: "aptosid.c"
+    os.makedirs(tmp_path / "c/fll")
+    calls = []
+    b.chroot_exec = lambda chroot, cmd, resolv_conf=None: calls.append(cmd)
+
+    b.mkreadonlyfs_chroot("c")
+
+    pseudo = [arg for opt, arg in zip(calls[0], calls[0][1:]) if opt == "-p"]
+    assert pseudo == ["proc m 555 0 0", "sys m 555 0 0"]
+
+
 def test_erofs_packs_a_plain_bind_of_the_root(tmp_path):
     """mkfs.erofs's xattr pre-scan walks its whole source, exclusions or not,
     and a sysfs directory it cannot read fails the build (7.3's realtek PHY
