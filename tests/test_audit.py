@@ -28,7 +28,7 @@ def test_is_list_file_accepts_package_lists():
 def test_is_list_file_rejects_maint_scripts_and_dotfiles():
     """A profile's maintainer scripts sit beside it in share/profiles; auditing
     them as package lists would parse a shell script as a ConfigObj."""
-    assert not is_list_file("waydroid-kiosk.postinst")
+    assert not is_list_file("kiosk.postinst")
     assert not is_list_file("steam.preinst")
     assert not is_list_file(".gitignore")
 
@@ -181,7 +181,7 @@ def test_targets_profiles_mode_all_skips_maint_scripts(tmp_path):
     (tmp_path / "profiles").mkdir()
     (tmp_path / "profiles" / "kde-lite").write_text("packages = foo\n")
     (tmp_path / "profiles" / "kde-lite.postinst").write_text("#!/bin/sh -e\n")
-    (tmp_path / "profiles" / "waydroid-kiosk").write_text("packages = bar\n")
+    (tmp_path / "profiles" / "kiosk").write_text("packages = bar\n")
 
     conf = {"chroots": {"kde": chroot_conf()}}
     opts = types.SimpleNamespace(
@@ -190,7 +190,7 @@ def test_targets_profiles_mode_all_skips_maint_scripts(tmp_path):
     )
     audit = FakeAudit(conf, ["kde"], profiles={"kde": FllProfile()}, opts=opts)
 
-    assert [t.name for t in audit._audit_targets()] == ["kde-lite", "waydroid-kiosk"]
+    assert [t.name for t in audit._audit_targets()] == ["kde-lite", "kiosk"]
 
 
 def test_targets_profiles_mode_unknown_profile_is_fatal(tmp_path):
@@ -528,7 +528,7 @@ def test_shebang_interpreter_plain_shell():
 
 
 def test_shebang_interpreter_python():
-    """share/profiles/waydroid-kiosk.postinst is Python, not shell."""
+    """A maintainer script may be Python, not shell."""
     assert shebang_interpreter("#!/usr/bin/python3\n") == "python3"
 
 
@@ -600,7 +600,7 @@ def test_maint_scripts_python_not_judged_by_shell_grammar(tmp_path):
     blanket sh -n would fail a perfectly good Python script."""
     audit = maint_script_audit(
         tmp_path,
-        {"profiles/waydroid.postinst": "#!/usr/bin/python3\ndef f():\n    pass\n"},
+        {"profiles/kiosk.postinst": "#!/usr/bin/python3\ndef f():\n    pass\n"},
     )
 
     assert audit._audit_maint_scripts() == []
@@ -608,13 +608,13 @@ def test_maint_scripts_python_not_judged_by_shell_grammar(tmp_path):
 
 def test_maint_scripts_broken_python_reported(caplog, tmp_path):
     audit = maint_script_audit(
-        tmp_path, {"profiles/waydroid.postinst": "#!/usr/bin/python3\ndef f(:\n"}
+        tmp_path, {"profiles/kiosk.postinst": "#!/usr/bin/python3\ndef f(:\n"}
     )
 
     with caplog.at_level(logging.CRITICAL):
-        assert audit._audit_maint_scripts() == ["profiles/waydroid.postinst"]
+        assert audit._audit_maint_scripts() == ["profiles/kiosk.postinst"]
 
-    assert "python3 syntax error in profiles/waydroid.postinst" in caplog.text
+    assert "python3 syntax error in profiles/kiosk.postinst" in caplog.text
 
 
 def test_maint_scripts_unknown_interpreter_warns_not_fails(caplog, tmp_path):

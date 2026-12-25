@@ -804,6 +804,7 @@ pyfll (2026.1) hesperides; urgency=low
   * Read the timezone from /etc/localtime.
   * squashfs images: /proc and /sys belong to root when built in a
     container.
+  * drop the waydroid-kiosk profile, no image was built with it.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

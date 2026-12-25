@@ -248,9 +248,9 @@ class AuditMixin:
 
         Checks every script on disk, not just those a target registers: a syntax
         error in an unbuilt profile's script is a build waiting to fail, and
-        parsing is free. The interpreter comes from each script's shebang -
-        share/profiles/waydroid-kiosk.postinst is Python, so judging everything
-        by dash's grammar would invent errors that are not there."""
+        parsing is free. The interpreter comes from each script's shebang: one
+        may be Python, so judging everything by dash's grammar would invent
+        errors that are not there."""
         problems = []
         for dirname in ("profiles", "modules"):
             directory = os.path.join(self.opts.share, dirname)
