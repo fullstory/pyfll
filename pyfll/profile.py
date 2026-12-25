@@ -160,6 +160,7 @@ class PackageProfileMixin:
             ("packages", None),
             (f"packages_{arch}", None),
             ("flatpaks", pkg_profile.flatpaks),
+            (f"flatpaks_{arch}", pkg_profile.flatpaks),
             ("flatpaks_beta", pkg_profile.flatpaks_beta),
             ("desktops", pkg_profile.desktops),
             ("groups", pkg_profile.groups),

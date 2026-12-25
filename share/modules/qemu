@@ -10,8 +10,16 @@ packages = """
 		at-spi2-core
 	qemu-system-modules-opengl
 	qemu-system-modules-spice
-	qemu-system-x86
 	qemu-utils
 	quickemu
+"""
+
+packages_amd64 = """
 	ovmf
+	qemu-system-x86
+"""
+
+packages_arm64 = """
+	qemu-efi-aarch64
+	qemu-system-arm
 """

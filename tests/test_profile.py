@@ -258,6 +258,20 @@ def test_expand_pkg_profile_includes_browser_by_default(tmp_path):
     assert "yakuake" in pkg_profile.packages
 
 
+def test_expand_pkg_profile_flatpaks_per_arch(tmp_path):
+    profile_file = tmp_path / "kiosk"
+    profile_file.write_text(
+        "packages = yakuake\nflatpaks = org.all\n"
+        "flatpaks_amd64 = org.amd64\nflatpaks_arm64 = org.arm64\n"
+    )
+
+    pkg_profile = _make_profile_expander(["chromium"]).expand_pkg_profile(
+        "kde", str(profile_file), str(tmp_path)
+    )
+
+    assert pkg_profile.flatpaks == {"org.all", "org.amd64"}
+
+
 def test_expand_pkg_profile_browser_false_omits_browser(tmp_path):
     """A browser is orthogonal to a profile, so the audit resolves it as its
     own target instead of bolting it onto every profile."""

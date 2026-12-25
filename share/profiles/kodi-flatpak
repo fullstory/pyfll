@@ -17,7 +17,7 @@ packages = """
 	plasma-login-manager
 """
 
-flatpaks = """
+flatpaks_amd64 = """
 	org.freedesktop.Platform.VAAPI.Intel/x86_64/25.08
 """
 

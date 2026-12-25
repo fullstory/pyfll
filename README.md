@@ -297,6 +297,7 @@ Supported keys:
 | `groups` | Supplementary groups to add the live user to |
 | `desktops` | Desktop session names |
 | `flatpaks` | Flatpak app IDs to install from Flathub |
+| `flatpaks_amd64` | Architecture-specific flatpaks from Flathub (also `flatpaks_arm64`) |
 | `flatpaks_beta` | Flatpak app IDs to install from Flathub Beta |
 
 A module may also ship a companion `<name>.postinst` script. Postinst scripts are run inside the chroot via `systemd-nspawn` after package installation with the argument `postinst`.
