@@ -358,6 +358,9 @@ class FLLBuilder(
                         filehandle.write('%s="%s"\n' % (key, groups))
                     else:
                         filehandle.write('%s="%s"\n' % (key, self.conf["distro"][key]))
+                desktops = self.ordered_desktops(chroot)
+                if desktops:
+                    filehandle.write('FLL_LIVE_DESKTOP="%s"\n' % desktops[0])
             elif filename == "/etc/fstab":
                 filehandle.write("# /etc/fstab: static file system information\n")
             elif filename == "/etc/hostname":

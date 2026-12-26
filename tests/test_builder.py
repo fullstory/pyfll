@@ -47,6 +47,24 @@ def test_ssh_authorized_keys_missing_file_raises(tmp_path):
         b.write_ssh_authorized_keys("chroot")
 
 
+@pytest.mark.parametrize(
+    "desktops,default,line",
+    [
+        ({"lxqt-x11", "lxqt-wayland"}, "", 'FLL_LIVE_DESKTOP="lxqt-wayland"'),
+        ({"lxqt-x11", "lxqt-wayland"}, "lxqt-x11", 'FLL_LIVE_DESKTOP="lxqt-x11"'),
+        (set(), "", None),
+    ],
+)
+def test_distro_defaults_name_the_default_desktop(tmp_path, desktops, default, line):
+    b = _builder(tmp_path, None)
+    b.conf["distro"] = {"FLL_LIVE_USER": "aptosid"}
+    b.conf["chroots"] = {"chroot": {"packages": {"desktop": default}}}
+    b.profiles = {"chroot": argparse.Namespace(desktops=desktops)}
+    b.write_distro_defaults("chroot")
+    text = (tmp_path / "chroot/etc/default/distro").read_text()
+    assert text.splitlines() == ['FLL_LIVE_USER="aptosid"'] + ([line] if line else [])
+
+
 def _report_builder(tmp_path, no_report=False):
     b = FLLBuilder.__new__(FLLBuilder)
     b.log = logging.getLogger("test_builder")
