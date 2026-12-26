@@ -818,6 +818,8 @@ pyfll (2026.1) hesperides; urgency=low
   * /etc/default/distro names the image's default session,
     FLL_LIVE_DESKTOP, for boots without desktop=.
   * minimal-installer: installs from the medium too, without a network.
+  * lxqt-compositors: without wayfire-plugin-winshadows, it was removed
+    from Debian.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 
