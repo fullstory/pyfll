@@ -813,6 +813,8 @@ pyfll (2026.1) hesperides; urgency=low
   * xfce, xfce-lite: the password prompt appears, no polkit agent was
     installed.
   * xfce-lite, lxde, lxde-lite: notifications are shown.
+  * minimal-installer: new profile, it boots straight into the
+    installer.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

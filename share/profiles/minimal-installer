@@ -1,0 +1,26 @@
+desc = """
+	Boots straight into the Calamares installer, with a network menu and
+	nothing else. It only installs the minimal system, which it downloads.
+"""
+
+modules = """
+	distro
+	distro-tools
+	essential
+	hwsupport-essential
+	utils-essential
+"""
+
+packages = """
+	calamares-settings-aptosid
+		python3-toml
+	fonts-wqy-microhei
+	greetd
+	libgl1-mesa-dri
+	minimal-installer-aptosid
+	network-manager
+"""
+
+desktops = """
+	minimal-installer
+"""

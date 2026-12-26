@@ -1,0 +1,35 @@
+#!/bin/sh -e
+
+say() {
+	echo "I: $@..."
+}
+
+do_postinst() {
+	say "Offering the minimal install only"
+	# without its page the mode is empty
+	sed -i '/^[[:space:]]*- packagechooser@installmode$/d' \
+		/etc/calamares/settings.conf
+	sed -i 's/^minimalItem:.*/minimalItem: ""/' \
+		/etc/calamares/modules/aptosid-bootstrap.conf
+
+	say "Waiting for a network connection on the welcome page"
+	sed -i -e 's/^\([[:space:]]*\)#- internet$/\1- internet/' \
+		-e 's/^\([[:space:]]*\)required:$/&\n\1    - internet/' \
+		-e '/^[[:space:]]*- http:\/\/aptosid\.com$/d' \
+		/etc/calamares/modules/welcome.conf
+
+	say "Keeping the maximised installer below the bar"
+	sed -i 's/^windowExpanding:.*/windowExpanding: noexpand/' \
+		/etc/calamares/branding/*/branding.desc
+}
+
+case "${1}" in
+	postinst)
+		do_postinst
+		;;
+	*)
+		echo "Usage: ${0} postinst"
+		;;
+esac
+
+:
