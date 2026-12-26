@@ -22,6 +22,7 @@ packages = """
 	network-manager-applet
 	scrot
 	unzip
+	xfce4-notifyd
 	xscreensaver
 	zenity
 """

@@ -28,8 +28,10 @@ packages = """
 	thunar-volman
 	xarchiver
 	xbitmaps
+	xfce-polkit
 	xfce4
 	xfce4-dev-tools
+	xfce4-notifyd
 	xfce4-power-manager
 	xfce4-pulseaudio-plugin
 	xfce4-screensaver

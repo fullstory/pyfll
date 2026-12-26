@@ -24,7 +24,6 @@ packages = """
 	xfce4-mailwatch-plugin
 	xfce4-mount-plugin
 	xfce4-netload-plugin
-	xfce4-notifyd 
 	xfce4-notes-plugin
 	xfce4-places-plugin
 	xfce4-screenshooter
