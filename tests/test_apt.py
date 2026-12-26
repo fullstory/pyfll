@@ -500,5 +500,6 @@ def test_stash_grub_efi(tmp_path, bootloader, arch, pkg):
         return
     assert (tmp_path / "c/var/lib/fll/grub-efi").is_dir()
     assert calls[0][:3] == ["sh", "-c", 'cd /var/lib/fll/grub-efi && exec "$@"']
+    assert "Acquire::http::Proxy-Auto-Detect=" in calls[0]
     assert calls[0][-2:] == ["download", f"{pkg}=2.14-5"]
 

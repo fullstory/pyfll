@@ -808,6 +808,8 @@ pyfll (2026.1) hesperides; urgency=low
   * kodi-flatpak and qemu get the right flatpaks and packages on arm64.
   * sway-extra, hyprland-extra: Zathura opens comic books, DjVu and
     PostScript too.
+  * grub images: auto-apt-proxy in the image no longer breaks the
+    download of grub's EFI package.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

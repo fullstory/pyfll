@@ -860,6 +860,7 @@ class AptMixin:
         self.chroot_exec(chroot, [
             "sh", "-c", f'cd {stash} && exec "$@"', "sh",
             "apt-get", "-qq", "-o", "APT::Sandbox::User=root",
+            "-o", "Acquire::http::Proxy-Auto-Detect=",
             "download", f"{efi}={version}",
         ])
 
