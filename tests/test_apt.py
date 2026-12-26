@@ -485,13 +485,12 @@ def test_seed_keyring_keeps_existing_chroot_keyring(tmp_path, monkeypatch):
     ("grub-efi", "amd64", None), ("grub", "arm64", None),
 ])
 def test_stash_grub_efi(tmp_path, bootloader, arch, pkg):
-    """A grub medium keeps grub's EFI package, at its -bin version."""
+    """A grub medium keeps grub's EFI package."""
     apt = AptMixin.__new__(AptMixin)
     apt.log = logging.getLogger("test_stash_grub_efi")
     apt.temp = str(tmp_path)
     apt.conf = {"options": {"bootloader": bootloader},
                 "chroots": {"c": {"packages": {"arch": arch}}}}
-    apt.chroot_output = lambda chroot, cmd: "2.14-5"
     calls = []
     apt.chroot_exec = lambda chroot, cmd: calls.append(cmd)
     apt.stash_grub_efi("c")
@@ -500,6 +499,5 @@ def test_stash_grub_efi(tmp_path, bootloader, arch, pkg):
         return
     assert (tmp_path / "c/var/lib/fll/grub-efi").is_dir()
     assert calls[0][:3] == ["sh", "-c", 'cd /var/lib/fll/grub-efi && exec "$@"']
-    assert "Acquire::http::Proxy-Auto-Detect=" in calls[0]
-    assert calls[0][-2:] == ["download", f"{pkg}=2.14-5"]
+    assert calls[0][-2:] == ["download", pkg]
 

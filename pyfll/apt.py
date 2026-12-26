@@ -846,22 +846,19 @@ class AptMixin:
 
     def stash_grub_efi(self, chroot: str) -> None:
         """Stash grub's EFI package on a grub medium, for Calamares to swap
-        in for grub-pc on a UEFI install. Call right after install_packages,
-        while the mirror still has that version."""
+        in for grub-pc on a UEFI install. Call right before install_packages,
+        which installs the same version of its -bin package."""
         efi = {"amd64": "grub-efi-amd64", "i386": "grub-efi-ia32"}.get(
             self.conf["chroots"][chroot]["packages"]["arch"])
         if self.conf["options"]["bootloader"] != "grub" or not efi:
             return
-        version = self.chroot_output(
-            chroot, ["dpkg-query", "-W", "-f", "${Version}", efi + "-bin"]).strip()
         stash = "/var/lib/fll/grub-efi"
         os.makedirs(os.path.join(self.temp, chroot, stash.lstrip("/")), exist_ok=True)
-        self.log.info(f"{chroot} - stashing {efi} {version} in {stash}")
+        self.log.info(f"{chroot} - stashing {efi} in {stash}")
         self.chroot_exec(chroot, [
             "sh", "-c", f'cd {stash} && exec "$@"', "sh",
             "apt-get", "-qq", "-o", "APT::Sandbox::User=root",
-            "-o", "Acquire::http::Proxy-Auto-Detect=",
-            "download", f"{efi}={version}",
+            "download", efi,
         ])
 
     def zero_logs(self, chroot: str, dirname: str, filenames: list) -> None:
