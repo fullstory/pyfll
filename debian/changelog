@@ -827,6 +827,8 @@ pyfll (2026.1) hesperides; urgency=low
     developer tools.
   * calaconf: new tool, prints the Calamares settings that download and
     install a profile.
+  * lxde-basic, budgie-essential: name a polkit agent, apt took all of
+    Cinnamon as one.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

@@ -16,6 +16,7 @@ packages = """
 	lxde
 		lxde-common
 	lxlauncher
+	lxpolkit
 	lxtask
 	mint-y-icons
 	mupdf

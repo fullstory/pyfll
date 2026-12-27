@@ -61,6 +61,7 @@ packages = """
 	librsvg2-common
 	lightdm
 	lightdm-settings
+	mate-polkit
 	mint-y-icons
 	nemo
 	nemo-fileroller
