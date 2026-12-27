@@ -24,6 +24,7 @@ packages = """
 	network-manager
 	network-manager-tui
 	openssh-server
+	seatd-
 	whiptail
 """
 

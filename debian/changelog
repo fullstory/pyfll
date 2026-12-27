@@ -821,6 +821,7 @@ pyfll (2026.1) hesperides; urgency=low
   * lxqt-compositors: without wayfire-plugin-winshadows, it was removed
     from Debian.
   * mmdebstrap is the default bootstrapper, please install it.
+  * minimal-installer: without seatd, removing it stopped the installer.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 
