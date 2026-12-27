@@ -371,7 +371,7 @@ def test_duplicates_within_a_single_profile():
 
 
 def test_merged_profiles_overlap_rather_than_duplicate():
-    """kodi and kde-lite each name sddm so either builds on its own; that is
+    """kodi-flatpak and kde-lite each name sddm so either builds on its own; that is
     expected overlap, not a duplicate declaration to clean up."""
     chroot = FllProfile()
     chroot.merge(expanded(("sddm", "profiles/kodi-flatpak")))

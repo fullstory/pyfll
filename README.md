@@ -340,7 +340,7 @@ Browsers are checked as targets of their own, one per browser named anywhere in 
 ```
 audit summary - 4/4 clean:
   ok   kde-lite: 1553 package(s) to install (260 selected), 1 duplicate declaration(s)
-  ok   kodi: 1482 package(s) to install (612 selected), 3 cross-profile overlap(s)
+  ok   kodi-plasma: 1482 package(s) to install (612 selected), 3 cross-profile overlap(s)
   ok   browser:chromium: 174 package(s) to install (3 selected)
   ok   browser:firefox: 113 package(s) to install (3 selected)
 ```
