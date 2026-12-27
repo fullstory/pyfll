@@ -8,6 +8,7 @@ import types
 import pytest
 
 from pyfll.apt import AptMixin, apt_spec_name, count_apt_actions, proxy_uri
+from pyfll.exceptions import FllError
 
 # _parse_apt_problems/_conflict_subjects don't touch self; call unbound.
 mixin = AptMixin()
@@ -501,3 +502,14 @@ def test_stash_grub_efi(tmp_path, bootloader, arch, pkg):
     assert calls[0][:3] == ["sh", "-c", 'cd /var/lib/fll/grub-efi && exec "$@"']
     assert calls[0][-2:] == ["download", pkg]
 
+
+def test_debbootstrap_names_a_missing_bootstrapper(caplog, tmp_path):
+    """The default changed once; whoever lacks the new one gets a sentence,
+    not a traceback."""
+    host = AptMixin()
+    host.env = {"PATH": str(tmp_path)}
+    host.log = logging.getLogger("test")
+    host.conf = {"options": {"bootstrapper": "mmdebstrap"}}
+    with pytest.raises(FllError):
+        host.debbootstrap("c", "amd64", "/nowhere", "http://m/debian", "sid")
+    assert "mmdebstrap is not installed" in caplog.text

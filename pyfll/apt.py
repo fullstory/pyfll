@@ -104,7 +104,10 @@ class AptMixin:
         self, chroot: str, arch: str, target: str, mirror: str, codename: str
     ) -> None:
         """Bootstrap a distro root filesystem with debootstrap."""
-        bootstrapper = self.conf["options"].get("bootstrapper")
+        bootstrapper = self.conf["options"]["bootstrapper"]
+        if not shutil.which(bootstrapper, path=self.env["PATH"]):
+            self.log.critical(f"bootstrapper {bootstrapper} is not installed")
+            raise FllError
         bootstrap_includes = "apt-utils,ca-certificates,gnupg,xz-utils,zstd"
         if bootstrapper == "mmdebstrap":
             cmd = [
@@ -114,7 +117,6 @@ class AptMixin:
                 "--variant=minbase",
                 "--mode=root",
                 "--format=directory",
-                "--hook-dir=/usr/share/mmdebstrap/hooks/merged-usr",
             ]
         elif bootstrapper == "debootstrap":
             cmd = [

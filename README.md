@@ -15,7 +15,7 @@ It is the primary build tool behind [aptosid](http://aptosid.com/).
 | `python3` ≥ 3.11 | Runtime |
 | `python3-debian` | Debian version string comparison |
 | `python3-configobj` | Configuration parsing |
-| `cdebootstrap` \| `debootstrap` \| `mmdebstrap` | Bootstrap utility |
+| `mmdebstrap` \| `cdebootstrap` \| `debootstrap` | Bootstrap utility; `mmdebstrap` is the default |
 | `xorriso` | ISO creation |
 | `wget` | Fetching a repo's `sources_uri` file |
 | `gdisk` | GPT hybrid support |
@@ -24,10 +24,11 @@ It is the primary build tool behind [aptosid](http://aptosid.com/).
 | `systemd-container` | Chroot execution via `systemd-nspawn` |
 | `cryptsetup` | LUKS2 encryption of the persist partition (optional) |
 | `qemu-user-binfmt` | Building for a foreign architecture, e.g. arm64 on amd64 (optional) |
+| `arch-test` | `mmdebstrap` needs it for any other architecture, i386 on amd64 included (optional) |
 
 ```bash
 sudo apt install python3-debian python3-configobj gdisk xorriso wget \
-    cdebootstrap mtools systemd-container btrfs-progs
+    mmdebstrap mtools systemd-container btrfs-progs
 ```
 
 ### Building for another architecture
@@ -35,14 +36,13 @@ sudo apt install python3-debian python3-configobj gdisk xorriso wget \
 A chroot's `arch` selects its architecture; there is no command line option. An arm64 ISO builds on an amd64 host under qemu user mode emulation:
 
 ```bash
-sudo apt install qemu-user-binfmt mmdebstrap
+sudo apt install qemu-user-binfmt arch-test
 ```
 
-`qemu-user-binfmt` registers qemu with binfmt_misc using the fix-binary flag, so arm64 binaries run inside the chroot and under `systemd-nspawn` with nothing copied in. Every bootstrapper works, but emulated, `mmdebstrap` is several times faster than `cdebootstrap`. Starting from the [minimal chroot definition](#minimal-chroot-definition), change:
+`qemu-user-binfmt` registers qemu with binfmt_misc using the fix-binary flag, so arm64 binaries run inside the chroot and under `systemd-nspawn` with nothing copied in. Every bootstrapper works, but emulated, `cdebootstrap` is several times slower than `mmdebstrap`. Starting from the [minimal chroot definition](#minimal-chroot-definition), change:
 
 ```ini
 [ options ]
-bootstrapper = mmdebstrap
 bootloader   = grub-efi         # grub is x86 only
 
   [[[ packages ]]]
@@ -116,7 +116,7 @@ A chroot may set its own `boot_cmdline`, which **replaces** the global `[options
 ```ini
 [ options ]
 bootloader          = grub          # grub | grub-efi | refind | systemd-boot
-bootstrapper        = mmdebstrap    # cdebootstrap | debootstrap | mmdebstrap
+bootstrapper        = mmdebstrap    # mmdebstrap | cdebootstrap | debootstrap
 readonly_filesystem = squashfs      # squashfs | erofs
 squashfs_comp       = zstd          # gzip | lz4 | lzo | xz | zstd
 apt_recommends      = no
