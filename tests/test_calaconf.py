@@ -1,3 +1,4 @@
+import re
 import shutil
 from pathlib import Path
 
@@ -61,3 +62,24 @@ def test_flatpaks_are_refused(share):
         fh.write("flatpaks = org.example.App\n")
     with pytest.raises(FllError):
         expand_install(str(share), str(share / "root"), "arm64", "kde-lite")
+
+
+MENU = re.findall(
+    r"^([\w-]+) \w+$",
+    (SHARE / "profiles/minimal-installer.postinst").read_text(),
+    re.MULTILINE,
+)
+
+
+@pytest.mark.parametrize("name", MENU)
+@pytest.mark.parametrize("arch", ["amd64", "arm64"])
+def test_the_installer_can_read_every_profile_on_its_menu(tmp_path, arch, name):
+    yaml = pytest.importorskip("yaml")
+    (tmp_path / "var/lib/apt/lists").mkdir(parents=True)
+    profile = expand_install(str(SHARE), str(tmp_path), arch, name)
+    conf = yaml.safe_load(calamares_conf(profile))
+    assert conf["desktop"]
+    assert set(conf["packages"]["extra"]) == set(profile.packages)
+    assert set(conf["debconf"] or []) == set(profile.debconf)
+    for script in profile.postinst:
+        assert conf["scripts"][Path(script).name] == Path(script).read_text()

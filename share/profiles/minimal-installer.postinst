@@ -25,19 +25,55 @@ items:
     description: "Download the newest packages of the minimal system. Needs a
         network connection."
 EOF
+	# the id is the pyfll profile that aptosid-bootstrap looks up
+	while read -r profile name; do
+		cat >> /etc/calamares/modules/packagechooser_installmode.conf <<EOF
+  - id: ${profile}
+    name: "${name}"
+    screenshot: "fred-world.png"
+    description: "Download the newest packages of the ${name} desktop. Needs a
+        network connection."
+EOF
+	done <<EOF
+kde-lite Plasma
+gnome-lite GNOME
+xfce-lite Xfce
+cinnamon-lite Cinnamon
+mate-lite MATE
+budgie-lite Budgie
+lxqt-lite LXQt
+lxde-lite LXDE
+hyprland Hyprland
+sway Sway
+labwc labwc
+EOF
 
 	say "Leaving the installer's session out of the installed system"
-	apt-mark auto fonts-wqy-microhei greetd libgl1-mesa-dri \
-		minimal-installer-aptosid python3-toml
+	apt-mark auto fonts-wqy-microhei git gpg greetd libgl1-mesa-dri \
+		minimal-installer-aptosid python3-configobj python3-debian \
+		python3-toml
 	# the image leaves extended_states out; Calamares autoremoves by it
 	cp /var/lib/apt/extended_states /var/lib/apt/extended_states.build
 	cat >> /etc/calamares/modules/packages.conf <<EOF
   - try_remove:
+      # not from a downloaded desktop, whose settings depend on it
+      - package: aptosid-settings-common
+        pre-script: test -e /var/lib/apt/extended_states.build
+        post-script: ""
+      # autoremove keeps it, libdpkg-perl suggests it
+      - package: git
+        pre-script: test -e /var/lib/apt/extended_states.build
+        post-script: ""
       - package: greetd
         pre-script: mv /var/lib/apt/extended_states.build /var/lib/apt/extended_states
         post-script: rm -rf /etc/greetd
-      - aptosid-settings-common
 EOF
+
+	say "Leaving the default session to what is installed"
+	# greetd is removed, or set up by aptosid-live-defaults
+	sed -i -e '/^  - greetd$/d' \
+		-e '/^#\?defaultDesktopEnvironment:/,/desktopFile:/d' \
+		/etc/calamares/modules/displaymanager.conf
 
 	say "Keeping the maximised installer below the bar"
 	sed -i 's/^windowExpanding:.*/windowExpanding: noexpand/' \

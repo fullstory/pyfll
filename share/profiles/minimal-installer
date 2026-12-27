@@ -1,7 +1,7 @@
 desc = """
 	Boots straight into the Calamares installer, with a network menu and
 	nothing else. It installs the minimal system: copied from the medium,
-	or downloaded.
+	or downloaded. It can download a desktop too.
 """
 
 modules = """
@@ -17,6 +17,8 @@ packages = """
 		python3-toml
 	fdisk
 	fonts-wqy-microhei
+	git
+	gpg
 	greetd
 	libgl1-mesa-dri
 	minimal-installer-aptosid
@@ -24,6 +26,8 @@ packages = """
 	network-manager
 	network-manager-tui
 	openssh-server
+	python3-configobj
+	python3-debian
 	seatd-
 	whiptail
 """

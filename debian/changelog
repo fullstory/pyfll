@@ -829,6 +829,8 @@ pyfll (2026.1) hesperides; urgency=low
     install a profile.
   * lxde-basic, budgie-essential: name a polkit agent, apt took all of
     Cinnamon as one.
+  * minimal-installer: download and install a desktop too, there are
+    eleven to choose from.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 
