@@ -420,6 +420,14 @@ Converts an ISO produced by xorriso into a GPT hybrid image with proper partitio
 bin/gpthybrid --iso output.iso --filesystems live/filesystem.squashfs efi.img
 ```
 
+### `bin/calaconf`
+
+Prints what it takes to install a package profile, as settings for Calamares' `aptosid-bootstrap` job: packages, debconf answers and postinst scripts. The installer of the `minimal-installer` profile runs it from a fresh checkout, so an old image installs today's profile. It reads the system's apt lists and writes nothing:
+
+```bash
+bin/calaconf kde-lite
+```
+
 ---
 
 ## Repository layout
@@ -429,7 +437,8 @@ pyfll/
 ├── fll                 # Execution wrapper (handles sudo/uid-gid)
 ├── bin/
 │   ├── pyfll           # Main build entry point (called by fll)
-│   └── gpthybrid       # GPT hybrid ISO tool
+│   ├── gpthybrid       # GPT hybrid ISO tool
+│   └── calaconf        # Calamares settings that install a profile
 ├── fll.conf            # Example configuration
 ├── pyfll/              # Python package
 │   ├── builder.py      # FLLBuilder orchestration
@@ -440,7 +449,8 @@ pyfll/
 │   ├── profile.py      # Profile data model and parsing (PackageProfileMixin)
 │   ├── locales.py      # Locale package detection
 │   ├── gpt.py          # GPT hybrid ISO manipulation
-│   └── isodd.py        # ISO-to-device writer
+│   ├── isodd.py        # ISO-to-device writer
+│   └── calaconf.py     # Calamares settings that install a profile
 └── share/
     ├── fll.conf.spec   # Configuration schema and defaults
     ├── fll.profile.spec

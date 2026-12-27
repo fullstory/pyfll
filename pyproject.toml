@@ -16,6 +16,7 @@ dependencies = [
 pyfll     = "pyfll.builder:main"
 gpthybrid = "pyfll.gpt:main"
 isodd     = "pyfll.isodd:main"
+calaconf  = "pyfll.calaconf:main"
 
 [project.optional-dependencies]
 test = ["pytest"]
