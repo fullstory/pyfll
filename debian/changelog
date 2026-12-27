@@ -823,6 +823,8 @@ pyfll (2026.1) hesperides; urgency=low
   * mmdebstrap is the default bootstrapper, please install it.
   * minimal-installer: without seatd, removing it stopped the installer.
   * Drop the kodi profile, kodi-flatpak stays.
+  * Add a mate-lite profile: MATE without LibreOffice, GIMP and the
+    developer tools.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

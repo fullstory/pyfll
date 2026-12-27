@@ -1,0 +1,53 @@
+desc = """
+	Basic MATE desktop environment.
+"""
+
+modules = """
+	cli
+	distro
+	distro-mate
+	distro-tools
+	distro-tools-x
+	essential
+	hwsupport-essential
+	hwsupport-extra
+	utils-essential
+	utils-extra
+	utils-x
+	xserver
+"""
+
+packages = """
+	atril
+	bibata-cursor-theme
+	blueman
+	engrampa
+	eom
+	gnome-disk-utility
+	gnome-themes-extra
+	libcanberra-gtk3-module
+	librsvg2-common
+	lightdm
+	lightdm-settings
+	mate-applet-brisk-menu
+	mate-applets
+	mate-calc
+	mate-desktop-environment
+	mate-media
+	mate-notification-daemon
+	mate-polkit-bin
+	mate-power-manager
+	mate-screensaver
+	mate-system-monitor
+	mate-utils
+	mint-y-icons
+	network-manager-applet
+	pavucontrol
+	pluma
+	slick-greeter
+	zoitechat
+"""
+
+desktops = """
+	mate
+"""
