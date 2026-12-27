@@ -5,7 +5,7 @@ desc = """
 packages = """
 	btrfs-progs
 		btrfsmaintenance
-	cdebootstrap
+	mmdebstrap
 	console-data
 	cryptsetup
 	debsums
