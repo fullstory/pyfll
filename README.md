@@ -428,6 +428,14 @@ Prints what it takes to install a package profile, as settings for Calamares' `a
 bin/calaconf kde-lite
 ```
 
+### `bin/getsources`
+
+Downloads the source packages listed in one or more of the `.sources` files that `pyfll` writes next to an ISO, checks them against their `.dsc` and packs them into one tar. Publish it with the ISO:
+
+```bash
+bin/getsources sources.tar aptosid-*.sources.*
+```
+
 ---
 
 ## Repository layout
@@ -438,7 +446,8 @@ pyfll/
 ├── bin/
 │   ├── pyfll           # Main build entry point (called by fll)
 │   ├── gpthybrid       # GPT hybrid ISO tool
-│   └── calaconf        # Calamares settings that install a profile
+│   ├── calaconf        # Calamares settings that install a profile
+│   └── getsources      # One tar with an ISO's source packages
 ├── fll.conf            # Example configuration
 ├── pyfll/              # Python package
 │   ├── builder.py      # FLLBuilder orchestration
