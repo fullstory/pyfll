@@ -3,6 +3,7 @@
 # Copyright (C) 2026 Kel Modderman <kelvmod@gmail.com>
 
 set -e
+export LC_ALL=C
 
 die() { echo "${0##*/}: $*" >&2; exit 1; }
 
@@ -10,6 +11,7 @@ die() { echo "${0##*/}: $*" >&2; exit 1; }
 
 out=$(realpath "$1")
 shift
+! grep -hv / "$@" || die "pyfll found no source for these"
 work=$(mktemp -d "$out.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 trap 'exit 1' INT TERM
@@ -24,8 +26,9 @@ xargs -d '\n' -n 2 -P 4 wget -nv -T 60 --retry-connrefused \
 # a .dsc has to name every other file, with the right checksum
 cd "$work"
 for dsc in source/*/*.dsc; do
+	grep -q '^ [0-9a-f]\{64\} ' "$dsc" || die "$dsc names no files"
 	sed -n "s|^ \([0-9a-f]\{64\}\) [0-9]* |\1  ${dsc%/*}/|p" "$dsc"
-done | sort -u > sums
+done > sums
 sha256sum --quiet -c sums
 cut -c 67- sums | sort -u > named
 left=$(find source -type f ! -name '*.dsc' | sort | comm -13 named -)

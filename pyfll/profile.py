@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Kel Modderman <kelvmod@gmail.com>
 
 import os
+import re
 from dataclasses import dataclass, field
 
 from configobj import ConfigObj, ConfigObjError
@@ -25,17 +26,18 @@ def is_manifest_package(name: str) -> bool:
 
 def source_pkg_specs(status: dict, packages: list) -> list:
     """Build deduplicated apt-get source specs ('<source>=<source_version>')
-    from parsed dpkg status data, skipping cdebootstrap-helper packages."""
+    from parsed dpkg status data, skipping cdebootstrap-helper packages.
+    Includes the sources of code built into a package (Built-Using)."""
     seen = set()
     specs = []
     for pkg in packages:
         if not is_manifest_package(pkg):
             continue
-        srcpkg = status[pkg]["source"]
-        srcver = status[pkg]["source_version"]
-        if (srcpkg, srcver) not in seen:
-            seen.add((srcpkg, srcver))
-            specs.append(f"{srcpkg}={srcver}")
+        own = (status[pkg]["source"], status[pkg]["source_version"])
+        for srcpkg, srcver in [own, *status[pkg]["built_using"]]:
+            if (srcpkg, srcver) not in seen:
+                seen.add((srcpkg, srcver))
+                specs.append(f"{srcpkg}={srcver}")
     return specs
 
 
@@ -480,8 +482,8 @@ class PackageProfileMixin:
         return rec_list
 
     def _read_dpkg_status(self, chroot: str) -> dict:
-        """Parse /var/lib/dpkg/status; return {name: {version, source, source_version}}
-        for each installed package."""
+        """Parse /var/lib/dpkg/status; return {name: {version, source, source_version,
+        built_using}} for each installed package."""
         status_file = os.path.join(self.temp, chroot, "var/lib/dpkg/status")
         packages = {}
         with open(status_file) as f:
@@ -507,6 +509,9 @@ class PackageProfileMixin:
                     "version": ver,
                     "source": src,
                     "source_version": srcver,
+                    "built_using": re.findall(
+                        r"(\S+) \(= (\S+)\)", stanza.get("Built-Using", "")
+                    ),
                 }
         return packages
 
@@ -552,8 +557,9 @@ class PackageProfileMixin:
 
         A single unresolvable spec (a repo with no deb-src, a source renamed
         or superseded in the pool since the chroot was populated, etc.) fails
-        the whole batch, so on failure retry package-by-package and skip+warn
-        on individual misses instead of aborting manifest generation."""
+        the whole batch, so on failure retry package-by-package and warn on
+        individual misses instead of aborting manifest generation. A miss is
+        returned as if it were a URI: getsources fails on it."""
         try:
             return self.chroot_output(
                 chroot,
@@ -576,6 +582,7 @@ class PackageProfileMixin:
                 )
             except FllError:
                 self.log.warning(f"{chroot} - could not resolve source package: {spec}")
+                output += f"'{spec}'\n"
         return output
 
     def write_manifest(self, chroot: str) -> None:

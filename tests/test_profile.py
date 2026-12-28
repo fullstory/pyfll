@@ -39,15 +39,17 @@ def test_source_pkg_specs_binnmu():
             "version": "1.2-3+b1",
             "source": "foo",
             "source_version": "1.2-3",
+            "built_using": [],
         },
         "foo-lib": {
             "version": "1.2-3+b1",
             "source": "foo",
             "source_version": "1.2-3",
+            "built_using": [("rustc", "1.95-2"), ("foo", "1.2-3"), ("rustc", "1.94-1")],
         },
     }
     specs = source_pkg_specs(status, ["foo-bin", "foo-lib"])
-    assert specs == ["foo=1.2-3"]
+    assert specs == ["foo=1.2-3", "rustc=1.95-2", "rustc=1.94-1"]
 
 
 def test_source_pkg_specs_skips_cdebootstrap_helper():
@@ -56,8 +58,14 @@ def test_source_pkg_specs_skips_cdebootstrap_helper():
             "version": "1.0",
             "source": "cdebootstrap-helper",
             "source_version": "1.0",
+            "built_using": [],
         },
-        "bash": {"version": "5.0-1", "source": "bash", "source_version": "5.0-1"},
+        "bash": {
+            "version": "5.0-1",
+            "source": "bash",
+            "source_version": "5.0-1",
+            "built_using": [],
+        },
     }
     specs = source_pkg_specs(status, list(status.keys()))
     assert specs == ["bash=5.0-1"]
@@ -73,6 +81,7 @@ Package: foo-lib
 Status: install ok installed
 Version: 1.2-3+b1
 Source: foo (1.2-3)
+Built-Using: rustc (= 1.95+dfsg1-2), unifont (= 1:16.0.04-1.1)
 
 Package: bash
 Status: install ok installed
@@ -99,12 +108,17 @@ def test_read_dpkg_status_parses_binnmu_source_version(tmp_path):
         "version": "1.2-3+b1",
         "source": "foo",
         "source_version": "1.2-3",
+        "built_using": [],
     }
+    assert packages["foo-lib"]["built_using"] == [
+        ("rustc", "1.95+dfsg1-2"), ("unifont", "1:16.0.04-1.1"),
+    ]
     # no Source: field means the package is its own source
     assert packages["bash"] == {
         "version": "5.0-1",
         "source": "bash",
         "source_version": "5.0-1",
+        "built_using": [],
     }
     # only "installed" status stanzas are kept
     assert "half-removed-pkg" not in packages
@@ -167,7 +181,7 @@ def test_resolve_source_uris_bulk_success(caplog):
     assert "foo_1.0.dsc" in output
 
 
-def test_resolve_source_uris_falls_back_per_package_and_skips_failures(caplog):
+def test_resolve_source_uris_falls_back_per_package_and_returns_misses(caplog):
     """One unresolvable spec must not take down the whole batch (the bug
     behind the fll-live-boot/libxml2 failures in a real sid build log)."""
     profile = _make_profile_with_log()
@@ -203,7 +217,7 @@ def test_resolve_source_uris_falls_back_per_package_and_skips_failures(caplog):
 
     assert "foo=1.0" in output
     assert "bar=2.0" in output
-    assert "broken=1.0" not in output
+    assert "'broken=1.0'\n" in output
 
     warnings = [r.message for r in caplog.records]
     assert any("bulk source URI resolution failed" in w for w in warnings)
