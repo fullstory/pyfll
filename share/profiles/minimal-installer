@@ -12,6 +12,7 @@ modules = """
 """
 
 packages = """
+	arch-install-scripts
 	calamares-settings-aptosid
 		python3-toml
 	fdisk
@@ -19,16 +20,25 @@ packages = """
 	git
 	gpg
 	greetd
+	grim
 	libgl1-mesa-dri
+	lsof
 	minimal-installer-aptosid
+	mokutil
 	nano
 	network-manager
 	network-manager-tui
+	ntfsprogs-plus
 	openssh-server
+	psmisc
 	python3-configobj
 	python3-debian
+	rfkill
 	seatd-
+	strace
+	tmux
 	whiptail
+	xfsprogs
 """
 
 desktops = """
