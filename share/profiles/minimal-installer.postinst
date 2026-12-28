@@ -5,25 +5,15 @@ say() {
 }
 
 do_postinst() {
-	say "Naming the install modes for this medium"
+	say "Listing the desktops to install"
 	cat > /etc/calamares/modules/packagechooser_installmode.conf <<EOF
 ---
 mode: required
 method: legacy
-default: live
+default: kde-lite
 labels:
-    step: "Install mode"
+    step: "Desktop"
 items:
-  - id: live
-    name: "Offline"
-    screenshot: "lone-fred.png"
-    description: "Copy the minimal system from this medium. Works without a
-        network connection."
-  - id: minimal
-    name: "Online"
-    screenshot: "fred-world.png"
-    description: "Download the newest packages of the minimal system. Needs a
-        network connection."
 EOF
 	# the id is the pyfll profile that aptosid-bootstrap looks up
 	while read -r profile name; do
@@ -31,8 +21,8 @@ EOF
   - id: ${profile}
     name: "${name}"
     screenshot: "fred-world.png"
-    description: "Download the newest packages of the ${name} desktop. Needs a
-        network connection."
+    description: "Download and install the newest packages of the ${name}
+        desktop."
 EOF
 	done <<EOF
 kde-lite Plasma
@@ -47,30 +37,24 @@ hyprland Hyprland
 sway Sway
 labwc labwc
 EOF
-
-	say "Leaving the installer's session out of the installed system"
-	apt-mark auto fonts-wqy-microhei git gpg greetd libgl1-mesa-dri \
-		minimal-installer-aptosid python3-configobj python3-debian \
-		python3-toml
-	# the image leaves extended_states out; Calamares autoremoves by it
-	cp /var/lib/apt/extended_states /var/lib/apt/extended_states.build
-	cat >> /etc/calamares/modules/packages.conf <<EOF
-  - try_remove:
-      # not from a downloaded desktop, whose settings depend on it
-      - package: aptosid-settings-common
-        pre-script: test -e /var/lib/apt/extended_states.build
-        post-script: ""
-      # autoremove keeps it, libdpkg-perl suggests it
-      - package: git
-        pre-script: test -e /var/lib/apt/extended_states.build
-        post-script: ""
-      - package: greetd
-        pre-script: mv /var/lib/apt/extended_states.build /var/lib/apt/extended_states
-        post-script: rm -rf /etc/greetd
+	cat >> /etc/calamares/modules/packagechooser_installmode.conf <<EOF
+  - id: minimal
+    name: "Minimal"
+    screenshot: "lone-fred.png"
+    description: "Download and install the newest packages of a minimal system,
+        without a desktop."
 EOF
 
+	say "Giving the download most of the progress bar"
+	sed -i '/^instances:$/a - { id: aptosid-bootstrap, module: aptosid-bootstrap, weight: 100 }' \
+		/etc/calamares/settings.conf
+
+	say "Waiting for a network connection on the welcome page"
+	sed -i 's/^\([[:space:]]*\)required:$/&\n\1    - internet/' \
+		/etc/calamares/modules/welcome.conf
+
 	say "Leaving the default session to what is installed"
-	# greetd is removed, or set up by aptosid-live-defaults
+	# aptosid-live-defaults sets up both for a downloaded desktop
 	sed -i -e '/^  - greetd$/d' \
 		-e '/^#\?defaultDesktopEnvironment:/,/desktopFile:/d' \
 		/etc/calamares/modules/displaymanager.conf

@@ -1,7 +1,6 @@
 desc = """
 	Boots straight into the Calamares installer, with a network menu and
-	nothing else. It installs the minimal system: copied from the medium,
-	or downloaded. It can download a desktop too.
+	nothing else. It downloads and installs a desktop, or a minimal system.
 """
 
 modules = """

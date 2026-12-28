@@ -836,6 +836,10 @@ pyfll (2026.1) hesperides; urgency=low
   * getsources: new tool, packs the source packages of an ISO into one
     tar.
   * The .sources lists name the source of built-in code too.
+  * minimal-installer: every installation downloads the newest packages
+    and needs a network, the choice without one is gone.
+  * minimal-installer: Plasma is preselected, and most of the progress
+    bar is for the download.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 
