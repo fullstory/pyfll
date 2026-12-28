@@ -139,6 +139,10 @@ class AptMixin:
         if self.opts.debug or self.opts.verbose:
             cmd.insert(1, "--verbose")
 
+        if bootstrapper == "mmdebstrap":
+            # it makes every mount private, the build host's too
+            cmd[:0] = ["unshare", "--mount"]
+
         self.exec_cmd(cmd)
 
         if bootstrapper == "cdebootstrap":
