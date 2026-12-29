@@ -1,10 +1,22 @@
 desc = """
-	fluxbox
+	Fluxbox window manager.
 """
 
 packages = """
-	fluxbox
+	bibata-cursor-theme
+	fbautostart
 	feh
+	fluxbox
+	gnome-themes-extra
+	gvfs-backends
+	lightdm
+	libfm-modules
+	lxmenu-data
+	lxpolkit
+	mint-y-icons
+	network-manager-applet
+	pcmanfm
+	slick-greeter
+	xfce4-notifyd
 	zutty
 """
-

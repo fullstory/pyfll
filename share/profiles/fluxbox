@@ -1,19 +1,18 @@
 desc = """
-	Minimal system with an X server. Useful for debugging automatic X
-	configuration.
+	Fluxbox on X11.
 """
 
 modules = """
 	distro
+	distro-fluxbox
+	distro-tools
 	essential
 	fluxbox
 	hwsupport-essential
+	hwsupport-extra
 	utils-essential
 	xserver
 """
 
 packages = """
-	fll-live-initscripts-networkd-dummy
-	slim
 """
-

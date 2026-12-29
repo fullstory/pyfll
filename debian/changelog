@@ -846,6 +846,9 @@ pyfll (2026.1) hesperides; urgency=low
   * The shell's colours, prompt and tools are set for every user, by
     aptosid-settings-common, no longer in /etc/skel.
   * lxqt-compositors: drop the profile, nobody tests its images.
+  * profiles: minimal-x is now called fluxbox, after what it contains.
+  * fluxbox: LightDM instead of slim, NetworkManager with its tray icon,
+    PCManFM, sound, Bluetooth, printing and aptosid's own look.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 
