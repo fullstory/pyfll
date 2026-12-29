@@ -1,6 +1,5 @@
 desc = """
-	Budgie desktop environment (lite): essentials plus general utilities,
-	without the full-fat applications.
+	Budgie desktop.
 """
 
 modules = """

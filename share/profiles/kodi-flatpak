@@ -1,5 +1,6 @@
 desc = """
-	Kodi - Ultimate entertainment center. Kodi flatpak from flathub-beta.
+	Boots straight into Kodi, from Flathub's beta channel, with no desktop
+	under it. Plasma Bigscreen is there as a second session.
 """
 
 modules = """

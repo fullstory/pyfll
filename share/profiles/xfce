@@ -1,5 +1,5 @@
 desc = """
-	A complete XFCE desktop environment.
+	Xfce desktop with LibreOffice and more applications.
 """
 
 modules = """

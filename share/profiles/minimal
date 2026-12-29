@@ -1,5 +1,5 @@
 desc = """
-	Only the essential software that is required to boot.
+	Text console with only what is needed to boot.
 """
 
 modules = """

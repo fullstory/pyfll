@@ -1,6 +1,5 @@
 desc = """
-	Experimental system with wayland, greetd, labwc, and a plethora
-	of wayland utilities.
+	labwc on Wayland.
 """
 
 modules = """

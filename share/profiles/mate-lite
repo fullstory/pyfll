@@ -1,5 +1,5 @@
 desc = """
-	Basic MATE desktop environment.
+	MATE desktop.
 """
 
 modules = """

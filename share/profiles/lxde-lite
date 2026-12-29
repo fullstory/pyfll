@@ -1,5 +1,5 @@
 desc = """
-	A basic LXDE desktop.
+	LXDE desktop.
 """
 
 modules = """
@@ -10,8 +10,10 @@ modules = """
 	distro-tools-x
 	essential
 	hwsupport-essential
+	hwsupport-extra
 	lxde-basic
 	utils-essential
+	utils-extra
 	utils-x
 	xserver
 """

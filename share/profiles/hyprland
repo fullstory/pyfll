@@ -1,6 +1,5 @@
 desc = """
-	Experimental system with Hyprland, greetd, and a plethora
-	of wayland utilities.
+	Hyprland on Wayland.
 """
 
 modules = """

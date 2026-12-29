@@ -1,5 +1,5 @@
 desc = """
-	Budgie desktop environment.
+	Budgie desktop with LibreOffice and more applications.
 """
 
 modules = """

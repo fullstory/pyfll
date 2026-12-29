@@ -1,5 +1,5 @@
 desc = """
-	Complete Cinnamon desktop environment with OpenOffice and Firefox.
+	Cinnamon desktop with LibreOffice and more applications.
 """
 
 modules = """

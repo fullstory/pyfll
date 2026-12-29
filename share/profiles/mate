@@ -1,5 +1,5 @@
 desc = """
-	MATE desktop environment.
+	MATE desktop with LibreOffice and more applications.
 """
 
 modules = """

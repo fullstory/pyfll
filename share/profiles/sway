@@ -1,5 +1,5 @@
 desc = """
-	Experimental system with Sway and greetd.
+	Sway on Wayland.
 """
 
 modules = """

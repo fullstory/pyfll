@@ -1,5 +1,5 @@
 desc = """
-	Lightweight Cinnamon desktop environment.
+	Cinnamon desktop.
 """
 
 modules = """

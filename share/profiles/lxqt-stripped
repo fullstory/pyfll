@@ -1,5 +1,5 @@
 desc = """
-	Minimal LXQt desktop environment.
+	LXQt desktop with as little as possible.
 """
 
 modules = """

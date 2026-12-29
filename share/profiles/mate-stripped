@@ -1,5 +1,5 @@
 desc = """
-	MATE desktop environment.
+	MATE desktop with as little as possible.
 """
 
 modules = """
@@ -10,28 +10,24 @@ modules = """
 	distro-tools-x
 	essential
 	hwsupport-essential
-	hwsupport-extra
 	utils-essential
-	utils-extra
+	utils-x
 	xserver
 """
 
 packages = """
 	bibata-cursor-theme
-	gedit
-	gnome-disk-utility
+	engrampa
 	gnome-themes-extra
-	gstreamer1.0-gtk3
-	libreoffice-gtk3
 	librsvg2-common
 	lightdm
-	lightdm-settings
-	mate-desktop-environment
-	mate-desktop-environment-extras
+	mate-desktop-environment-core
+	mate-power-manager
+	mate-screensaver
 	mint-y-icons
 	network-manager-applet
+	pluma
 	slick-greeter
-	zoitechat
 """
 desktops = """
 	mate

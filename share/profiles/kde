@@ -1,5 +1,5 @@
 desc = """
-	Complete KDE desktop environment with LibreOffice.
+	KDE Plasma desktop with LibreOffice and more applications.
 """
 
 modules = """

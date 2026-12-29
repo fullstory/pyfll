@@ -1,9 +1,5 @@
 desc = """
-	Fullscreen web browser appliance. Boots straight into the default web
-	browser (x-www-browser) running fullscreen in the cage compositor,
-	uwsm-managed for a proper systemd/XDG session. The browser keeps its
-	normal interface, so it stays user-managed (not a locked --kiosk).
-	Proof of concept.
+	Web browser in full screen.
 """
 
 modules = """

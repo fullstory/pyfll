@@ -847,8 +847,12 @@ pyfll (2026.1) hesperides; urgency=low
     aptosid-settings-common, no longer in /etc/skel.
   * lxqt-compositors: drop the profile, nobody tests its images.
   * profiles: minimal-x is now called fluxbox, after what it contains.
+  * profiles: rewrite the descriptions, several were out of date.
   * fluxbox: LightDM instead of slim, NetworkManager with its tray icon,
     PCManFM, sound, Bluetooth, printing and aptosid's own look.
+  * lxde-lite: add hwsupport-extra and utils-extra, like the other -lite
+    profiles.
+  * mate-stripped: only MATE's core and a few small tools.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

@@ -1,5 +1,5 @@
 desc = """
-	A basic LXDE desktop.
+	LXDE desktop with LibreOffice.
 """
 
 modules = """

@@ -1,5 +1,5 @@
 desc = """
-	Basic Gnome desktop environment.
+	GNOME desktop.
 """
 
 modules = """

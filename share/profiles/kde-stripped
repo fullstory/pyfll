@@ -1,5 +1,5 @@
 desc = """
-	Minimal KDE desktop environment.
+	KDE Plasma desktop with as little as possible.
 """
 
 modules = """

@@ -1,5 +1,5 @@
 desc = """
-	LXQt desktop environment.
+	LXQt desktop with LibreOffice and more applications.
 """
 
 modules = """

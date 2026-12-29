@@ -1,5 +1,5 @@
 desc = """
-	A lite XFCE desktop environment.
+	Xfce desktop.
 """
 
 modules = """
