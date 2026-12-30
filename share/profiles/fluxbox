@@ -6,11 +6,13 @@ modules = """
 	distro
 	distro-fluxbox
 	distro-tools
+	distro-tools-x
 	essential
 	fluxbox
 	hwsupport-essential
 	hwsupport-extra
 	utils-essential
+	utils-x
 	xserver
 """
 
