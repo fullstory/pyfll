@@ -3,6 +3,7 @@ desc = """
 """
 
 modules = """
+	cli
 	distro
 	distro-fluxbox
 	distro-tools

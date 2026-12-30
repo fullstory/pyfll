@@ -15,6 +15,8 @@ packages = """
 	lxpolkit
 	mint-y-icons
 	network-manager-applet
+	pasystray
+	pavucontrol
 	pcmanfm
 	slick-greeter
 	xfce4-notifyd
