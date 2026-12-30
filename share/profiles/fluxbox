@@ -16,3 +16,7 @@ modules = """
 
 packages = """
 """
+
+desktops = """
+	fluxbox
+"""
