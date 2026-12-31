@@ -854,6 +854,8 @@ pyfll (2026.1) hesperides; urgency=low
   * lxde-lite: add hwsupport-extra and utils-extra, like the other -lite
     profiles.
   * mate-stripped: only MATE's core and a few small tools.
+  * getsources: keep the sources of two archives apart when both have a
+    package, their .orig.tar can differ.
 
  -- Stefan Lippers-Hollmann <s.l-h@gmx.de>  Mon, 28 Sep 2026 16:05:38 +0200
 

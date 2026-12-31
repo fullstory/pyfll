@@ -16,9 +16,12 @@ work=$(mktemp -d "$out.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 trap 'exit 1' INT TERM
 
-# one folder per source package
-awk -F/ -v w="$work" '!seen[$(NF - 1) "/" $NF]++ {print w "/source/" $(NF - 1); print}' \
-	"$@" > "$work/get"
+# one folder per source package, and a second one when another archive has it
+# too: the same .orig.tar can differ there
+awk -F/ -v w="$work" '!seen[$0]++ {
+	pool = substr($0, 1, length($0) - length($NF)); name = $(NF - 1)
+	if (!(pool in dir)) dir[pool] = name (n[name]++ ? "." n[name] : "")
+	print w "/source/" dir[pool]; print}' "$@" > "$work/get"
 sed -n 'p;n' "$work/get" | sort -u | xargs -d '\n' mkdir -p
 xargs -d '\n' -n 2 -P 4 wget -nv -T 60 --retry-connrefused \
 	--retry-on-http-error=429,500,502,503,504 -P < "$work/get"
