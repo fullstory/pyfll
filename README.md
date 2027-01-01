@@ -142,7 +142,7 @@ Or specify a repository inline with a named keyring:
 
 ```ini
 [[[[ aptosid ]]]]
-uri        = http://aptosid.com/debian/
+uri        = http://aptosid.office-vienna.at/aptosid/debian/
 suite      = sid
 components = main fix.main
 keyring    = aptosid-archive-keyring
