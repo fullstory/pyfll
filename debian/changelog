@@ -1,6 +1,8 @@
 pyfll (2027.1) psamathe; urgency=low
 
   * version 2027.1, code name Psamathe like the artwork.
+  * utils-essential: add psmisc, as Budgie needs killall to lock the
+    screen and to turn off night light.
 
  -- Kel Modderman <kelvmod@gmail.com>  Fri, 01 Jan 2027 08:28:44 +1000
 

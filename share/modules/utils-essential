@@ -25,6 +25,7 @@ packages = """
 	plymouth
 		aptosid-art-plymouth-psamathe
 		plymouth-themes
+	psmisc
 	rsync
 	systemd-coredump
 		libdw1t64

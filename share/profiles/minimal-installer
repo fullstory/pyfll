@@ -30,7 +30,6 @@ packages = """
 	network-manager-tui
 	ntfsprogs-plus
 	openssh-server
-	psmisc
 	python3-configobj
 	python3-debian
 	rfkill
